@@ -34,9 +34,7 @@ export function renderKpis(summary = {}) {
       label: `Já atingiram ${MIN_VALID_PERIODS} períodos`,
       value: summary.aptos,
       percent: summary.percentualAptos,
-      helper: summary.aptosCertificacao === undefined
-        ? 'Frequência mínima garantida'
-        : `Até 3 faltas: ${formatNumber(summary.aptosCertificacao)}`
+      helper: 'Frequência mínima garantida'
     },
     {
       tone: 'attention',
@@ -139,15 +137,14 @@ export function renderProfileAnalytics(profileAnalytics, loadIssue = '') {
   if (statusTarget) {
     statusTarget.textContent = unavailable
       ? (loadIssue || 'Dados complementares indisponíveis no momento. A análise principal permanece ativa.')
-      : `Proteção aplicada: grupos com menos de ${formatNumber(analytics.minGroupSize ?? 5)} cursistas foram agrupados.`;
+      : '';
     statusTarget.classList.remove('is-error');
     if (unavailable) statusTarget.classList.add('is-error');
   }
 
   summaryTarget.innerHTML = figureList('figure-grid profile-figures', [
-    ['Registros complementares', formatNumber(coverage.totalProfiles), `${formatNumber(coverage.profileOnly)} sem vínculo com a base de presenças`],
+    ['Registros complementares', formatNumber(coverage.totalProfiles), `${formatNumber(coverage.profileOnly)} fora da base de presenças`],
     ['Perfis vinculados', formatNumber(coverage.matched), `${formatPercent(coverage.percentMatched ?? 0)} da base de presenças`],
-    ['Sem perfil vinculado', formatNumber(coverage.unmatchedAttendance), 'Na base de presenças'],
-    ['Grupos protegidos', formatNumber(analytics.smallGroupsCollapsed), 'Agrupados por privacidade']
+    ['Sem perfil vinculado', formatNumber(coverage.unmatchedAttendance), 'Na base de presenças']
   ]);
 }

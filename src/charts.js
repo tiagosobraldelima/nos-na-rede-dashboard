@@ -7,6 +7,11 @@ const LABEL_LINE = LABEL_SIZE * 1.2;
 const AXIS_SPACE = 34;
 const ANIMATION_MS = 400;
 const SEGMENT_GAP = 2;
+const LABEL_SPACE = 12;
+const LABEL_GAP = 2;
+const NARROW_WIDTH = 480;
+// Preto puro: o único tom legível (>= 4,5:1) também sobre o vermelho.
+const SEGMENT_TEXT = '#000000';
 
 const SITUATIONS = [
   { key: 'aptos', label: `Já atingiram ${MIN_VALID_PERIODS} períodos`, color: COLORS.green },
@@ -71,19 +76,39 @@ function textMeasurer(canvas) {
   };
 }
 
-/** Largura dos rótulos, quebras de linha e altura do gráfico para a largura disponível. */
+/**
+ * Largura dos rótulos, quebras de linha e altura do gráfico para a largura disponível.
+ * Em telas estreitas, os nomes longos ficam acima das barras, que usam a largura toda.
+ */
 function layoutRows(entry, width) {
   const { view, canvas } = entry;
-  entry.width = width;
-  entry.labelWidth = Math.round(Math.min(250, Math.max(124, width * 0.38)));
   const measure = textMeasurer(canvas);
-  entry.labels = view.names.map((name) => wrapLabel(name, entry.labelWidth - 12, measure));
-  if (view.fixedHeight) return;
+  const maxLabel = Math.round(Math.min(250, Math.max(124, width * 0.38)));
+  const widest = Math.ceil(Math.max(0, ...view.names.map(measure))) + LABEL_SPACE;
+  entry.width = width;
+  entry.labelsAbove = Boolean(view.labelsAboveWhenNarrow) && width < NARROW_WIDTH;
+  entry.labelWidth = entry.labelsAbove ? 0 : Math.min(maxLabel, widest);
+  entry.labels = view.names.map((name) => (
+    wrapLabel(name, entry.labelsAbove ? width - 6 : entry.labelWidth - LABEL_SPACE, measure)
+  ));
 
   const mostLines = Math.max(1, ...entry.labels.map((lines) => lines.length));
-  const rowHeight = Math.max(34, Math.ceil(mostLines * LABEL_LINE) + 10);
+  const textHeight = Math.ceil(mostLines * LABEL_LINE);
+  entry.barThickness = entry.labelsAbove ? 12 : view.barThickness;
+  // Com o nome acima, sobra entre as barras só o texto e um respiro.
+  const rowHeight = entry.labelsAbove
+    ? entry.barThickness + textHeight + 9
+    : Math.max(view.barThickness + 12, textHeight + 10);
+  entry.topSpace = entry.labelsAbove
+    ? Math.max(0, textHeight + LABEL_GAP - Math.floor((rowHeight - entry.barThickness) / 2))
+    : 0;
   const box = canvas.parentElement;
-  if (box?.style) box.style.height = `${view.names.length * rowHeight + AXIS_SPACE}px`;
+  if (box?.style) box.style.height = `${view.names.length * rowHeight + entry.topSpace + AXIS_SPACE}px`;
+}
+
+function applyLayout(entry, chart = entry.chart) {
+  chart.data.labels = entry.labelsAbove ? entry.labels.map(() => '') : entry.labels;
+  chart.data.datasets.forEach((dataset) => { dataset.maxBarThickness = entry.barThickness; });
 }
 
 // Sem stop(), uma animação em curso continuaria até os valores antigos.
@@ -106,7 +131,7 @@ function drawText(chart, draw) {
   ctx.restore();
 }
 
-// Texto no fim de cada barra horizontal (frequência média ou total).
+// Frequência média no fim de cada barra.
 function endTextPlugin(entry) {
   return {
     id: 'endText',
@@ -122,19 +147,47 @@ function endTextPlugin(entry) {
   };
 }
 
-// Número de presenças dentro da própria coluna, quando cabe.
-function presencePlugin(entry) {
+// Nome acima da barra, nas telas estreitas.
+function labelAbovePlugin(entry) {
   return {
-    id: 'presenceText',
+    id: 'labelAbove',
+    afterDatasetsDraw(chart) {
+      if (!entry.labelsAbove) return;
+      const { x, y } = chart.scales;
+      drawText(chart, (ctx) => {
+        ctx.font = `600 ${LABEL_SIZE}px ${FONT_FAMILY}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'bottom';
+        entry.labels.forEach((lines, index) => {
+          const bottom = y.getPixelForValue(index) - entry.barThickness / 2 - LABEL_GAP;
+          lines.forEach((line, position) => {
+            ctx.fillText(line, x.left, bottom - (lines.length - 1 - position) * LABEL_LINE);
+          });
+        });
+      });
+    }
+  };
+}
+
+// Valor dentro de cada trecho da barra, quando cabe.
+function segmentTextPlugin(entry) {
+  return {
+    id: 'segmentText',
     afterDatasetsDraw(chart) {
       const { x, y } = chart.scales;
       drawText(chart, (ctx) => {
+        ctx.fillStyle = SEGMENT_TEXT;
         ctx.textAlign = 'center';
-        entry.view.datasets[0].data.forEach((value, index) => {
-          const top = y.getPixelForValue(value);
-          const bottom = y.getPixelForValue(0);
-          if (bottom - top < 20) return;
-          ctx.fillText(formatNumber(value), x.getPixelForValue(index), (top + bottom) / 2);
+        entry.view.names.forEach((_name, index) => {
+          let start = 0;
+          entry.view.datasets.forEach(({ data }) => {
+            const left = x.getPixelForValue(start);
+            start += data[index];
+            const right = x.getPixelForValue(start);
+            const text = formatNumber(data[index]);
+            if (right - left < ctx.measureText(text).width + 8) return;
+            ctx.fillText(text, (left + right) / 2, y.getPixelForValue(index));
+          });
         });
       });
     }
@@ -149,7 +202,7 @@ function baseOptions(entry, scales) {
     animation: false,
     transitions: { filter: { animation: { duration: ANIMATION_MS, easing: 'easeOutQuart' } } },
     font: { family: FONT_FAMILY, size: LABEL_SIZE },
-    interaction: { mode: 'index', intersect: false, axis: entry.view.horizontal ? 'y' : 'x' },
+    interaction: { mode: 'index', intersect: false, axis: 'y' },
     scales,
     plugins: {
       legend: { display: false },
@@ -177,7 +230,7 @@ function valueAxis(extra = {}) {
   };
 }
 
-function horizontalConfig(entry) {
+function chartConfig(entry) {
   return {
     options: {
       ...baseOptions(entry, {
@@ -191,40 +244,23 @@ function horizontalConfig(entry) {
         }
       }),
       indexAxis: 'y',
-      layout: { padding: { right: entry.view.endSpace } },
+      layout: { padding: () => ({ top: entry.topSpace, right: entry.view.endSpace }) },
       onResize: (chart, size) => {
         // A altura muda junto com as quebras de linha; só a largura importa aqui.
         if (!size.width || size.width === entry.width) return;
         layoutRows(entry, size.width);
-        chart.data.labels = entry.labels;
+        applyLayout(entry, chart);
       }
     },
-    plugins: [endTextPlugin(entry)]
+    plugins: [entry.view.endTexts ? endTextPlugin(entry) : segmentTextPlugin(entry), labelAbovePlugin(entry)]
   };
 }
 
-function verticalConfig(entry) {
+function barStyle({ datasets }) {
   return {
-    options: baseOptions(entry, {
-      x: {
-        stacked: true,
-        border: { display: false },
-        grid: { display: false },
-        ticks: { autoSkip: false, maxRotation: 0, color: COLORS.ink, font: { weight: 600 } }
-      },
-      y: valueAxis({ stacked: true })
-    }),
-    plugins: [presencePlugin(entry)]
-  };
-}
-
-function barStyle({ horizontal, datasets }) {
-  const gap = datasets.length > 1 ? SEGMENT_GAP : 0;
-  return {
-    maxBarThickness: horizontal ? 22 : 56,
     borderRadius: 4,
     borderColor: COLORS.card,
-    borderWidth: horizontal ? { right: gap } : { top: gap }
+    borderWidth: { right: datasets.length > 1 ? SEGMENT_GAP : 0 }
   };
 }
 
@@ -251,11 +287,10 @@ function drawChart(Chart, id, view, animate) {
   entry ??= { canvas };
   entry.view = view;
   entry.signature = signature;
-  if (view.horizontal) layoutRows(entry, canvasWidth(canvas));
-  else entry.labels = view.axisLabels;
+  layoutRows(entry, canvasWidth(canvas));
 
   if (isNew) {
-    const config = view.horizontal ? horizontalConfig(entry) : verticalConfig(entry);
+    const config = chartConfig(entry);
     entry.chart = new Chart(canvas, {
       type: 'bar',
       data: {
@@ -274,38 +309,17 @@ function drawChart(Chart, id, view, animate) {
   }
 
   const { chart } = entry;
-  chart.data.labels = entry.labels;
+  applyLayout(entry);
   view.datasets.forEach((dataset, index) => Object.assign(chart.data.datasets[index], dataset));
   if (animate && !prefersReducedMotion()) chart.update('filter');
   else updateWithoutAnimation(chart);
 }
 
-function statusView(summary) {
-  const total = summary.totalCursistas ?? 0;
-  const values = SITUATIONS.map(({ key }) => summary[key] ?? 0);
-  const shares = values.map((value) => formatPercent(total ? Math.round((value / total) * 1000) / 10 : 0));
-  const names = SITUATIONS.map(({ label }) => label);
-
-  return {
-    horizontal: true,
-    fixedHeight: true,
-    endSpace: 92,
-    names,
-    datasets: [{ label: 'Cursistas', data: values, backgroundColor: SITUATIONS.map(({ color }) => color) }],
-    totals: values,
-    endTexts: values.map((value, index) => `${formatNumber(value)} (${shares[index]})`),
-    tooltip: (_dataset, index) => `Cursistas: ${formatNumber(values[index])} (${shares[index]})`,
-    description: `Situação de ${formatNumber(total)} cursistas. ${names.map((name, index) => (
-      `${name}: ${formatNumber(values[index])} (${shares[index]})`
-    )).join('; ')}.`
-  };
-}
-
 function encounterView(encounters) {
   return {
-    horizontal: false,
+    barThickness: 28,
+    endSpace: 16,
     names: encounters.map((item) => item.encontro),
-    axisLabels: encounters.map((item) => item.encontro.split(' ')),
     datasets: PERIODS.map(({ key, label, color }) => ({
       label,
       data: encounters.map((item) => item[key]),
@@ -320,7 +334,8 @@ function encounterView(encounters) {
 
 function groupView(title, items) {
   return {
-    horizontal: true,
+    labelsAboveWhenNarrow: true,
+    barThickness: 22,
     endSpace: 48,
     names: items.map((item) => item.nome),
     datasets: SITUATIONS.map(({ key, label, color }) => ({
@@ -360,10 +375,8 @@ function remeasureWhenFontsLoad() {
   Promise.all([600, 700].map((weight) => fonts.load(`${weight} ${LABEL_SIZE}px Archivo`)))
     .then(() => {
       registry.forEach((entry) => {
-        if (entry.view.horizontal) {
-          layoutRows(entry, canvasWidth(entry.canvas));
-          entry.chart.data.labels = entry.labels;
-        }
+        layoutRows(entry, canvasWidth(entry.canvas));
+        applyLayout(entry);
         updateWithoutAnimation(entry.chart);
       });
     })
@@ -390,7 +403,6 @@ export function renderCharts(model) {
   showMessage('');
   hasRendered = true;
   const { byEncounter = [], byTurma = [], byMunicipio = [], byEducador = [] } = model.breakdowns ?? {};
-  drawChart(Chart, 'statusChart', statusView(model.summary), animate);
   drawChart(Chart, 'encounterChart', encounterView(byEncounter), animate);
   drawChart(Chart, 'turmaChart', groupView('Situação por turma', byTurma), animate);
   drawChart(Chart, 'municipioChart', groupView('Situação por município', byMunicipio), animate);

@@ -101,6 +101,11 @@ export function titleCasePtBr(value) {
     .join(' ');
 }
 
+/** Retira o estado do nome do município: "Piranhas, Alagoas" vira "Piranhas". */
+export function cleanMunicipio(value) {
+  return String(value ?? '').trim().replace(/\s*[,/–—-]\s*(?:alagoas|al)\.?$/i, '');
+}
+
 export function percent(numerator, denominator) {
   if (!denominator) return 0;
   return Math.round((numerator / denominator) * 1000) / 10;

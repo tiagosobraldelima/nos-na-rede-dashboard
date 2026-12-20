@@ -1,24 +1,26 @@
 import { CERTIFICATION_STATUS } from './config.js';
 import { element, escapeHtml, formatNumber, formatPercent } from './dom.js';
-import { getPriorityStudents, sortStudentsForTable } from './reports.js';
+import { describePriorityList, getPriorityStudents, sortStudentsForTable } from './reports.js';
 
 const TABLE_PAGE_SIZE_ID = 'tablePageSize';
 const RISK_PAGE_SIZE_ID = 'riskPageSize';
 
 const STATUS_VIEW = {
-  [CERTIFICATION_STATUS.apto]: { label: 'Apto', className: 'status-ok', icon: 'fa-circle-check' },
-  [CERTIFICATION_STATUS.acompanhamento]: { label: 'Em acompanhamento', className: 'status-watch', icon: 'fa-clock' },
-  [CERTIFICATION_STATUS.naoApto]: { label: 'Não apto', className: 'status-danger', icon: 'fa-circle-xmark' }
+  [CERTIFICATION_STATUS.apto]: { className: 'status-ok', icon: 'fa-circle-check' },
+  [CERTIFICATION_STATUS.acompanhamento]: { className: 'status-watch', icon: 'fa-clock' },
+  [CERTIFICATION_STATUS.naoApto]: { className: 'status-danger', icon: 'fa-circle-xmark' }
 };
 
 function statusView(student) {
-  return STATUS_VIEW[student.situacao]
-    ?? { label: student.situacao || 'Não informado', className: 'status-watch', icon: 'fa-clock' };
+  return {
+    label: student.situacao || 'Não informado',
+    ...(STATUS_VIEW[student.situacao] ?? STATUS_VIEW[CERTIFICATION_STATUS.acompanhamento])
+  };
 }
 
 function riskView(student) {
   return student.situacao === CERTIFICATION_STATUS.naoApto
-    ? { label: 'Não apto', className: 'status-danger', icon: 'fa-circle-xmark' }
+    ? statusView(student)
     : { label: 'Risco alto', className: 'status-watch', icon: 'fa-triangle-exclamation' };
 }
 
@@ -135,7 +137,7 @@ function bindSortControls(name) {
 
 function sortDescription(sort) {
   const column = COLUMNS[sort?.key];
-  if (!column) return 'por prioridade de risco';
+  if (!column) return 'por prioridade';
   return `por ${column.label}, em ordem ${sort.direction === 'desc' ? 'decrescente' : 'crescente'}`;
 }
 
@@ -176,10 +178,15 @@ export function renderRiskList(students = [], pageSize = readRiskPageSize()) {
 
   const { sort } = views.risk;
   const riskStudents = sortStudents(getPriorityStudents(students), sort);
+  const { hasHighRisk, group, title } = describePriorityList(riskStudents);
+
+  setText('riskTitle', title);
+  const highRiskNote = element('riskHighNote');
+  if (highRiskNote) highRiskNote.hidden = !hasHighRisk;
 
   if (riskStudents.length === 0) {
-    target.innerHTML = '<tr><td colspan="7">Nenhum participante em risco nos filtros atuais.</td></tr>';
-    setText('riskDisplayStatus', 'Exibindo 0 de 0 participantes em risco.');
+    target.innerHTML = '<tr><td colspan="7">Nenhum participante não apto ou em risco nos filtros atuais.</td></tr>';
+    setText('riskDisplayStatus', `Exibindo 0 de 0 participantes ${group}.`);
     return;
   }
 
@@ -198,7 +205,7 @@ export function renderRiskList(students = [], pageSize = readRiskPageSize()) {
 
   setText(
     'riskDisplayStatus',
-    `Exibindo ${formatNumber(visibleStudents.length)} de ${formatNumber(riskStudents.length)} participantes em risco, ${sortDescription(sort)}.`
+    `Exibindo ${formatNumber(visibleStudents.length)} de ${formatNumber(riskStudents.length)} participantes ${group}, ${sortDescription(sort)}.`
   );
 }
 

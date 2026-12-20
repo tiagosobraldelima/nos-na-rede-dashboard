@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { renderCharts, wrapLabel } from '../src/charts.js';
 
-const ids = ['statusChart', 'encounterChart', 'turmaChart', 'municipioChart', 'educadorChart'];
+const ids = ['encounterChart', 'turmaChart', 'municipioChart', 'educadorChart'];
 const created = [];
 const classes = new Set();
 const elements = {
@@ -58,7 +58,7 @@ test('wrapLabel breaks long names without losing text', () => {
 test('renderCharts reuses instances and only animates filter changes', () => {
   const firstLoad = {};
   renderCharts(model(firstLoad));
-  assert.equal(created.length, 5);
+  assert.equal(created.length, 4);
   assert.ok(created.every((chart) => chart.options.animation === false && chart.updates[0] === 'filter'));
   assert.ok(created.every((chart) => Object.keys(chart.options.scales).length === 2));
   assert.ok(created.every((chart) => chart.data.datasets.every((dataset) => dataset.type !== 'line')));
@@ -76,7 +76,27 @@ test('renderCharts reuses instances and only animates filter changes', () => {
 
   renderCharts(model({}, 6, 8));
   assert.ok(created.every((chart) => chart.updates.at(-1) === 'none'), 'recarga não anima');
-  assert.equal(created.length, 5);
+  assert.equal(created.length, 4);
+});
+
+test('narrow screens move long names above the bars and shorten the chart', () => {
+  const longNames = model({}, 3, 8);
+  longNames.breakdowns.byTurma.forEach((item) => { item.nome += ' UNIÃO DOS PALMARES+SANTANA DO MUNDAÚ'; });
+  renderCharts(longNames);
+  const chart = created.find(({ canvas }) => canvas.id === 'turmaChart');
+  const { style } = elements.turmaChart.parentElement;
+  const wide = Number.parseInt(style.height, 10);
+  const wideLabels = chart.data.labels;
+  assert.equal(wideLabels[0][0].startsWith('Turma 0'), true);
+
+  chart.options.onResize(chart, { width: 342 });
+  assert.equal(chart.data.labels[0], '');
+  assert.equal(chart.data.labels.length, 8);
+  assert.ok(Number.parseInt(style.height, 10) < wide);
+
+  chart.options.onResize(chart, { width: 600 });
+  assert.deepEqual(chart.data.labels, wideLabels);
+  assert.equal(Number.parseInt(style.height, 10), wide);
 });
 
 test('renderCharts respects reduced motion', () => {

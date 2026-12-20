@@ -9,9 +9,9 @@ export const PROFILE_PRIVACY_MIN_GROUP = 5;
 export const REFRESH_INTERVAL_MS = 60_000;
 
 export const CERTIFICATION_STATUS = {
-  apto: 'Apto pelo critério de frequência',
+  apto: 'Apto',
   acompanhamento: 'Em acompanhamento',
-  naoApto: 'Não apto pelo critério de frequência'
+  naoApto: 'Não apto'
 };
 
 export const PERIOD_STATUS = {

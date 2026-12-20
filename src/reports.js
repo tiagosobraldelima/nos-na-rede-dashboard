@@ -2,7 +2,6 @@ import { CERTIFICATION_STATUS } from './config.js';
 
 const LOGO_PATH = 'assets/nos-na-rede-logo.png';
 const PUBLIC_LOGO_URL = 'https://tiagosobraldelima.github.io/nos-na-rede-dashboard/assets/nos-na-rede-logo.png';
-const PRIORITY_REPORT_TITLE = 'Relatório — Atenção prioritária';
 const TABLE_REPORT_TITLE = 'Relatório — Base analítica';
 const CSV_SEPARATOR = ';';
 
@@ -59,6 +58,13 @@ export function getPriorityStudents(students = []) {
     ));
 }
 
+/** Nomeia a lista conforme quem está nela: só não aptos ou também pessoas em risco alto. */
+export function describePriorityList(priorityStudents = []) {
+  const hasHighRisk = priorityStudents.some((student) => student.situacao !== CERTIFICATION_STATUS.naoApto);
+  const group = hasHighRisk ? 'não aptos ou em risco' : 'não aptos';
+  return { hasHighRisk, group, title: `Participantes ${group}` };
+}
+
 function buildFilterDescription(filters = {}) {
   const entries = [
     ['Turma', filters.turma],
@@ -80,6 +86,7 @@ function buildFilterDescription(filters = {}) {
 export function buildPriorityReportData(model = {}, filters = {}) {
   const students = model.students ?? [];
   const priorityStudents = getPriorityStudents(students);
+  const { group, title: listTitle } = describePriorityList(priorityStudents);
   const turmaMap = new Map();
 
   for (const student of students) {
@@ -108,7 +115,9 @@ export function buildPriorityReportData(model = {}, filters = {}) {
     .sort((a, b) => b.naoAptos - a.naoAptos || b.comChance - a.comChance || a.turma.localeCompare(b.turma, 'pt-BR'));
 
   return {
-    title: PRIORITY_REPORT_TITLE,
+    title: `Relatório — ${listTitle}`,
+    listTitle,
+    sheetName: group.replace('não', 'Não'),
     generatedAt: new Date(),
     filtersDescription: buildFilterDescription(filters),
     logoPath: LOGO_PATH,
@@ -182,7 +191,7 @@ export function buildPriorityReportCsv(data) {
     csvRow(['Gerado em', formatDateTime(data.generatedAt)]),
     csvRow(['Filtros', data.filtersDescription]),
     '',
-    csvRow(['Cursistas em atenção prioritária']),
+    csvRow([data.listTitle]),
     csvRow(['Nome do cursista', 'Turma', 'Educador(a)']),
     ...data.priorityRows.map((row) => csvRow([row.nome, row.turma, row.educador])),
     '',
@@ -484,7 +493,7 @@ export function downloadPriorityXlsx(model, filters) {
 
   summarySheet['!cols'] = [{ wch: 36 }, { wch: 18 }, { wch: 12 }, { wch: 14 }, { wch: 24 }, { wch: 26 }];
 
-  XLSX.utils.book_append_sheet(workbook, prioritySheet, 'Atenção prioritária');
+  XLSX.utils.book_append_sheet(workbook, prioritySheet, data.sheetName);
   XLSX.utils.book_append_sheet(workbook, summarySheet, 'Resumo por turma');
   XLSX.writeFile(workbook, reportFilename('atencao-prioritaria', 'xlsx'));
 }
@@ -539,27 +548,12 @@ export function downloadTableXlsx(model, filters) {
     { wch: 12 },
     { wch: 10 },
     { wch: 14 },
-    { wch: 34 },
+    { wch: 20 },
     { wch: 54 }
   ];
 
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Base analítica');
   XLSX.writeFile(workbook, reportFilename('base-analitica', 'xlsx'));
-}
-
-export function resolveDownloadModel(context = {}, scope = 'filtered') {
-  const profileFilterActive = ['genero', 'racaEtnia', 'vinculoProfissional']
-    .some((key) => context.filters?.[key] && context.filters[key] !== 'Todos');
-  if (
-    scope === 'table'
-    && context.tablePageSize === 'all'
-    && context.fullModel
-    && !profileFilterActive
-  ) {
-    return context.fullModel;
-  }
-
-  return context.model;
 }
 
 function setStatus(targetId, message, isError = false) {
@@ -569,18 +563,15 @@ function setStatus(targetId, message, isError = false) {
   target.classList.toggle('is-error', isError);
 }
 
-async function runDownload(getContext, downloadFn, label, statusTargetId, scope) {
-  const context = getContext();
-  const model = resolveDownloadModel(context, scope);
-  const { filters } = context;
+async function runDownload(getContext, downloadFn, label, statusTargetId) {
+  const { model, filters } = getContext();
   if (!model) {
     setStatus(statusTargetId, 'Aguarde o carregamento dos dados antes de baixar o relatório.', true);
     return;
   }
 
   try {
-    const fullBaseMessage = model === context.fullModel ? ' com a base completa' : '';
-    setStatus(statusTargetId, `Gerando relatório ${label}${fullBaseMessage}...`);
+    setStatus(statusTargetId, `Gerando relatório ${label}...`);
     // Dá tempo de o aviso aparecer: a geração ocupa a página por alguns instantes.
     await new Promise((resolve) => { setTimeout(resolve, 50); });
     await downloadFn(model, filters);
@@ -648,19 +639,19 @@ function bindDownloadMenu(prefix) {
 
 export function bindReportDownloads(getContext) {
   const groups = [
-    ['downloadRisk', 'riskReportStatus', 'filtered', {
+    ['downloadRisk', 'riskReportStatus', {
       Pdf: downloadPriorityPdf, Csv: downloadPriorityCsv, Xlsx: downloadPriorityXlsx
     }],
-    ['downloadTable', 'tableReportStatus', 'table', {
+    ['downloadTable', 'tableReportStatus', {
       Pdf: downloadTablePdf, Csv: downloadTableCsv, Xlsx: downloadTableXlsx
     }]
   ];
 
-  for (const [prefix, statusTargetId, scope, formats] of groups) {
+  for (const [prefix, statusTargetId, formats] of groups) {
     const runFromMenu = bindDownloadMenu(prefix) ?? ((download) => download());
     for (const [format, handler] of Object.entries(formats)) {
       document.getElementById(`${prefix}${format}`)?.addEventListener('click', () => runFromMenu(
-        () => runDownload(getContext, handler, format.toUpperCase(), statusTargetId, scope)
+        () => runDownload(getContext, handler, format.toUpperCase(), statusTargetId)
       ));
     }
   }

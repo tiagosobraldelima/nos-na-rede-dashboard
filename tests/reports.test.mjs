@@ -1,13 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CERTIFICATION_STATUS } from '../src/config.js';
+import { applyFilters } from '../src/attendanceModel.js';
 import {
+  bindReportDownloads,
   buildPriorityReportCsv,
   buildPriorityReportData,
   buildTableReportCsv,
   buildTableReportData,
-  getPriorityStudents,
-  resolveDownloadModel
+  getPriorityStudents
 } from '../src/reports.js';
 
 const students = [
@@ -130,7 +131,7 @@ test('buildTableReportCsv includes the personalized header and full analytical t
   assert.match(csv, /Logo do projeto;https:\/\/tiagosobraldelima\.github\.io\/nos-na-rede-dashboard\/assets\/nos-na-rede-logo\.png/);
   assert.match(csv, /Total de participantes;5/);
   assert.match(csv, /Nome;Turma;Município;Educador\(a\);Presenças;Faltas;Dispensas;Válidos;% frequência;Situação;Observação/);
-  assert.match(csv, /Ana Silva;Turma A;Maceió;Educadora 1;0;6;0;0;0%;Não apto pelo critério de frequência/);
+  assert.match(csv, /Ana Silva;Turma A;Maceió;Educadora 1;0;6;0;0;0%;Não apto;/);
 });
 
 test('buildPriorityReportData creates priority table and summary by turma', () => {
@@ -172,59 +173,53 @@ test('buildPriorityReportCsv includes institutional header, priority table and t
 
   assert.match(csv, /Projeto Nós na Rede/);
   assert.match(csv, /Logo do projeto;https:\/\/tiagosobraldelima\.github\.io\/nos-na-rede-dashboard\/assets\/nos-na-rede-logo\.png/);
+  assert.match(csv, /Relatório — Participantes não aptos ou em risco\n/);
   assert.match(csv, /Nome do cursista;Turma;Educador\(a\)/);
   assert.match(csv, /Ana Silva;Turma A;Educadora 1/);
   assert.match(csv, /Resumo geral por turma/);
   assert.match(csv, /Turma A;3;1;33,3%;1;33,3%/);
 });
 
-test('resolveDownloadModel uses the full base for table downloads when page size is Todos', () => {
-  const filteredModel = { students: students.slice(0, 2) };
-  const fullModel = { students };
+test('priority report title follows who is in the list', () => {
+  const titleFor = (list) => buildPriorityReportData({ students: list }).title;
 
-  assert.equal(
-    resolveDownloadModel({
-      model: filteredModel,
-      fullModel,
-      tablePageSize: 'all'
-    }, 'table'),
-    fullModel
-  );
-
-  assert.equal(
-    resolveDownloadModel({
-      model: filteredModel,
-      fullModel,
-      tablePageSize: 10
-    }, 'table'),
-    filteredModel
-  );
-
-  assert.equal(
-    resolveDownloadModel({
-      model: filteredModel,
-      fullModel,
-      tablePageSize: 'all'
-    }, 'filtered'),
-    filteredModel
-  );
+  assert.equal(titleFor(students), 'Relatório — Participantes não aptos ou em risco');
+  assert.equal(titleFor(students.filter(({ nome }) => nome !== 'Bruno Costa')), 'Relatório — Participantes não aptos');
+  assert.equal(titleFor([]), 'Relatório — Participantes não aptos');
 });
 
-test('resolveDownloadModel keeps filtered model when profile filters are active', () => {
-  const filteredModel = { students: students.slice(0, 2) };
-  const fullModel = { students };
+test('table download always follows the screen filters, search included, whatever the row limit', async (t) => {
+  const { createObjectURL, revokeObjectURL } = URL;
+  const previousDocument = globalThis.document;
+  t.after(() => {
+    Object.assign(URL, { createObjectURL, revokeObjectURL });
+    globalThis.document = previousDocument;
+  });
 
-  assert.equal(
-    resolveDownloadModel({
-      model: filteredModel,
-      fullModel,
-      tablePageSize: 'all',
-      filters: {
-        genero: 'Mulher cisgênero',
-        racaEtnia: 'Todos',
-        vinculoProfissional: 'Todos'
-      }
-    }, 'table'),
-    filteredModel
-  );
+  let click;
+  let finish;
+  const downloaded = new Promise((resolve) => { finish = resolve; });
+  URL.createObjectURL = (blob) => { finish(blob); return 'blob:teste'; };
+  URL.revokeObjectURL = () => {};
+  globalThis.document = {
+    getElementById: (id) => ({
+      downloadTableCsv: { addEventListener: (_, handler) => { click = handler; } },
+      tablePageSize: { value: 'all' }
+    })[id] ?? null,
+    createElement: () => ({ click() {}, remove() {} }),
+    body: { appendChild() {} }
+  };
+
+  const base = { students: students.map((student) => ({ ...student, periods: [], encontros: {} })) };
+  const filters = { turma: 'Turma A', busca: 'bruno' };
+  bindReportDownloads(() => ({
+    model: applyFilters(base, filters), fullModel: base, tablePageSize: 'all', filters
+  }));
+  await click();
+
+  const csv = await (await downloaded).text();
+  assert.match(csv, /Total de participantes;1\n/);
+  assert.match(csv, /Filtros;Turma: Turma A \| Busca: bruno/);
+  assert.match(csv, /Bruno Costa/);
+  assert.doesNotMatch(csv, /Ana Silva|Diego Souza/);
 });

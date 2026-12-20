@@ -5,7 +5,7 @@ import {
   TOTAL_ENCOUNTERS,
   TOTAL_PERIODS
 } from './config.js';
-import { normalizeValue, percent, titleCasePtBr } from './text.js';
+import { cleanMunicipio, normalizeValue, percent, titleCasePtBr } from './text.js';
 
 function encounterNumber(rawValue) {
   const match = String(rawValue ?? '').match(/\d+/);
@@ -21,7 +21,7 @@ function studentKey(row) {
     row.nome ?? '',
     row.email ?? '',
     row.turma ?? '',
-    row.municipio ?? ''
+    cleanMunicipio(row.municipio)
   ].map((value) => normalizeValue(value)).join('::');
 }
 
@@ -44,7 +44,7 @@ function createStudent(row) {
     cpf: String(row.cpf ?? '').trim(),
     inscricao: String(row.n_inscricao ?? '').trim(),
     statusInscricao: normalizeValue(row.status_da_inscricao || 'INSCRITO'),
-    municipio: titleCasePtBr(row.municipio || 'Não informado'),
+    municipio: titleCasePtBr(cleanMunicipio(row.municipio) || 'Não informado'),
     turma: String(row.turma || 'Não informada').trim(),
     email: String(row.email ?? '').trim(),
     educador: titleCasePtBr(row.educador_a || 'Não informado'),

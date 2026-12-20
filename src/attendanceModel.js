@@ -262,12 +262,17 @@ function buildBreakdowns(students) {
   };
 }
 
+// A planilha reserva linhas para lançamentos futuros, só com "-": não são cursistas.
+function identifiesStudent(row) {
+  return [row.nome, row.cpf, row.n_inscricao].some((value) => /[^-–—\s]/.test(String(value ?? '')));
+}
+
 export function buildAttendanceModel(rows) {
   const studentsByKey = new Map();
   const launchedEncounters = new Set();
   const launchedEncountersByTurma = new Map();
 
-  for (const row of rows) {
+  for (const row of rows.filter(identifiesStudent)) {
     const key = studentKey(row);
     if (!studentsByKey.has(key)) studentsByKey.set(key, createStudent(row));
     const student = studentsByKey.get(key);

@@ -521,3 +521,14 @@ test('summary counts ignore missing turma, municipio and educador without droppi
   assert.equal(summary.totalMunicipios, 1);
   assert.equal(summary.totalEducadores, 1);
 });
+
+test('ignores placeholder rows but keeps rows with any student identification', () => {
+  const blank = { nome: '', cpf: '-', n_inscricao: '-', turma: '-', municipio: '-', email: '-' };
+  const { students } = buildAttendanceModel([
+    { nome: 'Ana', cpf: '1', n_inscricao: '10', turma: 'A', n_encontro: '1', turno_1: 'PRESENTE' },
+    { nome: '', cpf: '2', n_inscricao: '-', turma: 'A', n_encontro: '1', turno_1: 'PRESENTE' },
+    blank,
+    { ...blank }
+  ]);
+  assert.equal(students.length, 2);
+});

@@ -327,7 +327,6 @@ export function applyFilters(model, filters) {
   const students = model.students.filter((student) => {
     const searchableContent = [
       student.nome,
-      student.cpf,
       student.inscricao,
       student.turma,
       student.municipio,

@@ -1,5 +1,6 @@
-export const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQoGnE2RG9yDysuCwJubfxoJcbbdC8yfeguHrKOXwxyiIGAKxy71hvp8Uow4-3gucHLQlBOqp24NdaU/pub?gid=1700106572&single=true&output=csv';
-export const COMPLEMENTARY_PROFILE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR1Zb8Ljbb9fB7BFQpC85FOPQ0QtJARSNt2y8hpbTlV4yrKJFmbuNEBVeThbS-JMSCkTIID2Qe6Kc6J/pub?gid=973871607&single=true&output=csv';
+// Planilha pública reduzida: só as colunas usadas pelo painel, sem CPF, e-mail ou telefone.
+export const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRMq562YxfihMGBIc_OtnDpO5Bz-AsA9WD2WTnxCoHV8-UpNC5JbfMfMkDWqNoaznRjhMIXe4gV8JSA/pub?gid=0&single=true&output=csv';
+export const COMPLEMENTARY_PROFILE_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRMq562YxfihMGBIc_OtnDpO5Bz-AsA9WD2WTnxCoHV8-UpNC5JbfMfMkDWqNoaznRjhMIXe4gV8JSA/pub?gid=1001&single=true&output=csv';
 
 export const TOTAL_ENCOUNTERS = 5;
 export const PERIODS_PER_ENCOUNTER = 2;

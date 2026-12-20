@@ -205,6 +205,22 @@ test('populateFilters restricts educator options to the selected turma', () => {
   assert.equal(educadorSelect.value, 'Todos');
 });
 
+test('populateFilters hides the missing educator option but keeps it in other filters', () => {
+  setupDocument();
+  populateFilters({
+    students: [
+      { nome: 'Ana', turma: 'A', municipio: 'Não Informado', educador: 'Maria' },
+      { nome: 'Bia', turma: '-', municipio: 'Maceió', educador: 'Não Informado' }
+    ]
+  });
+
+  const educador = document.getElementById('filterEducador').innerHTML;
+  assert.match(educador, /Maria/);
+  assert.doesNotMatch(educador, /Não Informado/);
+  assert.match(document.getElementById('filterTurma').innerHTML, />-</);
+  assert.match(document.getElementById('filterMunicipio').innerHTML, /Não Informado/);
+});
+
 test('populateFilters restricts profile options using the current analytical cut', () => {
   setupDocument();
   const model = {

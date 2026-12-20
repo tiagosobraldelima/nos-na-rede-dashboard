@@ -103,9 +103,13 @@ export function populateFilters(model, currentFilters = {}) {
   };
   const buscaNormalized = normalizeSearch(normalizedFilters.busca);
 
+  // Quem está sem educador(a) continua nos totais; só não vira opção deste filtro.
+  const educadorOptions = optionsFor(model, normalizedFilters, 'educador', (student) => student.educador, buscaNormalized)
+    .filter((educador) => normalizeSearch(educador) !== 'NAO INFORMADO');
+
   setSelectOptions(FILTER_IDS.turma, optionsFor(model, normalizedFilters, 'turma', (student) => student.turma, buscaNormalized), normalizedFilters.turma);
   setSelectOptions(FILTER_IDS.municipio, optionsFor(model, normalizedFilters, 'municipio', (student) => student.municipio, buscaNormalized), normalizedFilters.municipio);
-  setSelectOptions(FILTER_IDS.educador, optionsFor(model, normalizedFilters, 'educador', (student) => student.educador, buscaNormalized), normalizedFilters.educador);
+  setSelectOptions(FILTER_IDS.educador, educadorOptions, normalizedFilters.educador);
   setSelectOptions(FILTER_IDS.genero, optionsFor(model, normalizedFilters, 'genero', (student) => student.perfil?.genero, buscaNormalized), normalizedFilters.genero);
   setSelectOptions(FILTER_IDS.racaEtnia, optionsFor(model, normalizedFilters, 'racaEtnia', (student) => student.perfil?.racaEtnia, buscaNormalized), normalizedFilters.racaEtnia);
   setSelectOptions(

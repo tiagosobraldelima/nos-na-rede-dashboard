@@ -22,15 +22,19 @@ export const PERIOD_STATUS = {
   semRegistro: 'SEM REGISTRO'
 };
 
+// Paleta do site oficial (brasilia.fiocruz.br/nosnarede). Espelha css/base.css.
+// green/yellow/red indicam situação e sempre aparecem com rótulo.
 export const COLORS = {
   ink: '#1a1a1a',
-  muted: '#5f646d',
-  blue: '#2f80c1',
-  cyan: '#33a6d9',
-  pink: '#ed4f9a',
-  yellow: '#f2cf43',
-  red: '#e94b3c',
-  green: '#78bd43',
-  card: '#fbfbfb',
-  line: '#d8dde5'
+  muted: '#666666',
+  blue: '#00a3d3',
+  blueStrong: '#00627d',
+  pink: '#eb5d98',
+  yellow: '#ffcf00',
+  orange: '#ff6b35',
+  red: '#e53935',
+  green: '#43a047',
+  footer: '#585858',
+  card: '#ffffff',
+  line: '#d9dbe1'
 };

@@ -6,6 +6,12 @@ const PRIORITY_REPORT_TITLE = 'Relatório — Atenção prioritária';
 const TABLE_REPORT_TITLE = 'Relatório — Base analítica';
 const CSV_SEPARATOR = ';';
 
+// Cores dos PDFs, iguais às de css/base.css.
+const PDF_INK = [26, 26, 26];
+const PDF_BLUE = [0, 98, 125];
+const PDF_RED = [179, 38, 30];
+const PDF_STRIPE = [242, 243, 247];
+
 function formatDateTime(value = new Date()) {
   return new Intl.DateTimeFormat('pt-BR', {
     day: '2-digit',
@@ -116,7 +122,7 @@ export function buildPriorityReportData(model = {}, filters = {}) {
   };
 }
 
-function sortStudentsForTable(students = []) {
+export function sortStudentsForTable(students = []) {
   const statusPriority = {
     [CERTIFICATION_STATUS.naoApto]: 0,
     [CERTIFICATION_STATUS.acompanhamento]: 1,
@@ -312,7 +318,7 @@ export async function downloadPriorityPdf(model, filters) {
     doc.addImage(logoDataUrl, 'PNG', 14, 10, 22, 22);
   }
 
-  doc.setTextColor(23, 32, 51);
+  doc.setTextColor(...PDF_INK);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.text(data.title, 42, 18);
@@ -325,13 +331,18 @@ export async function downloadPriorityPdf(model, filters) {
     startY: 39,
     head: [['Nome do cursista', 'Turma', 'Educador(a)']],
     body: data.priorityRows.map((row) => [row.nome, row.turma, row.educador]),
-    styles: { fontSize: 8, cellPadding: 2.2 },
-    headStyles: { fillColor: [47, 128, 193], textColor: 255 },
-    alternateRowStyles: { fillColor: [247, 251, 255] },
+    styles: { fontSize: 8, cellPadding: 2.2, textColor: PDF_INK },
+    headStyles: { fillColor: PDF_RED, textColor: 255 },
+    alternateRowStyles: { fillColor: PDF_STRIPE },
     margin: { left: 14, right: 14 }
   });
 
-  const summaryStartY = Math.min((doc.lastAutoTable?.finalY ?? 39) + 10, 178);
+  // Sem espaço para o cabeçalho e uma linha, o resumo começa em nova página.
+  let summaryStartY = (doc.lastAutoTable?.finalY ?? 39) + 10;
+  if (summaryStartY > 178) {
+    doc.addPage();
+    summaryStartY = 14;
+  }
   doc.autoTable({
     startY: summaryStartY,
     head: [[
@@ -350,9 +361,9 @@ export async function downloadPriorityPdf(model, filters) {
       row.comChance,
       formatPercent(row.percentualComChance)
     ]),
-    styles: { fontSize: 8, cellPadding: 2.2 },
-    headStyles: { fillColor: [233, 75, 60], textColor: 255 },
-    alternateRowStyles: { fillColor: [255, 249, 232] },
+    styles: { fontSize: 8, cellPadding: 2.2, textColor: PDF_INK },
+    headStyles: { fillColor: PDF_RED, textColor: 255 },
+    alternateRowStyles: { fillColor: PDF_STRIPE },
     margin: { left: 14, right: 14 }
   });
 
@@ -369,7 +380,7 @@ export async function downloadTablePdf(model, filters) {
     doc.addImage(logoDataUrl, 'PNG', 14, 10, 22, 22);
   }
 
-  doc.setTextColor(23, 32, 51);
+  doc.setTextColor(...PDF_INK);
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(16);
   doc.text(data.title, 42, 18);
@@ -407,9 +418,9 @@ export async function downloadTablePdf(model, filters) {
       row.situacao,
       row.observacao
     ]),
-    styles: { fontSize: 6.2, cellPadding: 1.6, overflow: 'linebreak' },
-    headStyles: { fillColor: [47, 128, 193], textColor: 255 },
-    alternateRowStyles: { fillColor: [247, 251, 255] },
+    styles: { fontSize: 6.2, cellPadding: 1.6, overflow: 'linebreak', textColor: PDF_INK },
+    headStyles: { fillColor: PDF_BLUE, textColor: 255 },
+    alternateRowStyles: { fillColor: PDF_STRIPE },
     columnStyles: {
       0: { cellWidth: 44 },
       1: { cellWidth: 38 },
@@ -568,10 +579,10 @@ async function runDownload(getContext, downloadFn, label, statusTargetId, scope)
   }
 
   try {
-    const fullBaseMessage = scope === 'table' && context.tablePageSize === 'all'
-      ? ' com a base completa'
-      : '';
+    const fullBaseMessage = model === context.fullModel ? ' com a base completa' : '';
     setStatus(statusTargetId, `Gerando relatório ${label}${fullBaseMessage}...`);
+    // Dá tempo de o aviso aparecer: a geração ocupa a página por alguns instantes.
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
     await downloadFn(model, filters);
     setStatus(statusTargetId, `Relatório ${label} gerado com sucesso.`);
   } catch (error) {
@@ -580,19 +591,77 @@ async function runDownload(getContext, downloadFn, label, statusTargetId, scope)
   }
 }
 
+/** Botão "Baixar" que mostra e esconde a lista de formatos (padrão disclosure). */
+function bindDownloadMenu(prefix) {
+  const toggle = document.getElementById(`${prefix}Toggle`);
+  const menu = document.getElementById(`${prefix}Menu`);
+  if (!toggle || !menu) return null;
+
+  const wrapper = toggle.parentElement;
+  const options = [...menu.querySelectorAll('button')];
+  const isBusy = () => toggle.getAttribute('aria-busy') === 'true';
+
+  const setOpen = (open) => {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+
+  toggle.addEventListener('click', () => {
+    if (!isBusy()) setOpen(menu.hidden);
+  });
+
+  wrapper.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && !menu.hidden) {
+      setOpen(false);
+      toggle.focus();
+      return;
+    }
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
+    if (!step || isBusy()) return;
+    event.preventDefault();
+    setOpen(true);
+    const current = options.indexOf(document.activeElement);
+    const next = current < 0 && step < 0 ? options.length - 1 : current + step;
+    options[(next + options.length) % options.length].focus();
+  });
+
+  wrapper.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !wrapper.contains(event.relatedTarget)) setOpen(false);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!menu.hidden && !wrapper.contains(event.target)) setOpen(false);
+  });
+
+  return async (download) => {
+    if (isBusy()) return;
+    setOpen(false);
+    toggle.focus();
+    toggle.setAttribute('aria-busy', 'true');
+    try {
+      await download();
+    } finally {
+      toggle.removeAttribute('aria-busy');
+    }
+  };
+}
+
 export function bindReportDownloads(getContext) {
-  const handlers = [
-    ['downloadRiskPdf', downloadPriorityPdf, 'PDF', 'riskReportStatus', 'filtered'],
-    ['downloadRiskCsv', downloadPriorityCsv, 'CSV', 'riskReportStatus', 'filtered'],
-    ['downloadRiskXlsx', downloadPriorityXlsx, 'XLSX', 'riskReportStatus', 'filtered'],
-    ['downloadTablePdf', downloadTablePdf, 'PDF', 'tableReportStatus', 'table'],
-    ['downloadTableCsv', downloadTableCsv, 'CSV', 'tableReportStatus', 'table'],
-    ['downloadTableXlsx', downloadTableXlsx, 'XLSX', 'tableReportStatus', 'table']
+  const groups = [
+    ['downloadRisk', 'riskReportStatus', 'filtered', {
+      Pdf: downloadPriorityPdf, Csv: downloadPriorityCsv, Xlsx: downloadPriorityXlsx
+    }],
+    ['downloadTable', 'tableReportStatus', 'table', {
+      Pdf: downloadTablePdf, Csv: downloadTableCsv, Xlsx: downloadTableXlsx
+    }]
   ];
 
-  for (const [id, handler, label, statusTargetId, scope] of handlers) {
-    const button = document.getElementById(id);
-    if (!button) continue;
-    button.addEventListener('click', () => runDownload(getContext, handler, label, statusTargetId, scope));
+  for (const [prefix, statusTargetId, scope, formats] of groups) {
+    const runFromMenu = bindDownloadMenu(prefix) ?? ((download) => download());
+    for (const [format, handler] of Object.entries(formats)) {
+      document.getElementById(`${prefix}${format}`)?.addEventListener('click', () => runFromMenu(
+        () => runDownload(getContext, handler, format.toUpperCase(), statusTargetId, scope)
+      ));
+    }
   }
 }

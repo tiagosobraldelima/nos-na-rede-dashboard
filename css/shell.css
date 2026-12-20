@@ -1,0 +1,334 @@
+/* Cabeçalho, barra de filtros e rodapé */
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* O rodapé encosta no fim da janela mesmo com pouco conteúdo */
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+/* ---------- Cabeçalho ---------- */
+
+.site-header {
+    overflow: hidden;
+    /* A primeira camada dissolve as manchas no fundo da página, sem linha de corte */
+    background:
+        linear-gradient(transparent 55%, var(--bg)),
+        radial-gradient(ellipse 22rem 15rem at 58% 0%, rgba(255, 207, 0, 0.2), transparent 70%),
+        radial-gradient(ellipse 24rem 16rem at 97% 45%, rgba(0, 163, 211, 0.2), transparent 70%),
+        radial-gradient(ellipse 22rem 14rem at 2% 100%, rgba(235, 93, 152, 0.16), transparent 70%),
+        var(--bg);
+}
+
+.header-inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, max-content) minmax(0, 1fr);
+    align-items: center;
+    gap: 0 clamp(1rem, 2vw, 1.75rem);
+    width: min(calc(100% - 2rem), var(--max-width));
+    margin: 0 auto;
+    padding: 1rem 0 0.75rem;
+}
+
+.project-logo {
+    width: clamp(6.5rem, 10vw, 9rem);
+    height: auto;
+    mix-blend-mode: multiply;
+}
+
+.header-brand {
+    color: var(--blue-strong);
+    font-family: var(--font-brand);
+    font-size: 1.125rem;
+    line-height: 1.3;
+}
+
+.site-header h1 {
+    font-size: clamp(1.5rem, 2.6vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+}
+
+.header-description {
+    margin-top: 0.3rem;
+    color: var(--muted);
+}
+
+.update-status {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+.update-status i { display: none; }
+.update-status:not(.is-ok, .is-error) .status-icon-loading,
+.update-status.is-ok .status-icon-ok,
+.update-status.is-error .status-icon-error { display: inline-block; }
+
+.update-status.is-loading .status-icon-loading { animation: status-spin 1.2s linear infinite; }
+.update-status.is-ok i { color: var(--green-strong); }
+.update-status.is-error { color: var(--red-strong); font-weight: 700; }
+
+@keyframes status-spin { to { transform: rotate(1turn); } }
+
+/* Fios e nós: ocupam só a coluna livre, do texto até a borda da janela */
+.header-network {
+    position: relative;
+    align-self: stretch;
+    margin: -1rem calc((100vw - min(100vw - 2rem, var(--max-width))) / -2) -0.75rem 0;
+}
+
+.header-network svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%);
+    mask-image: linear-gradient(90deg, transparent, #000 30%);
+}
+
+.network-wires path {
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.network-nodes circle { animation: node-float 7s ease-in-out infinite alternate; }
+.network-nodes circle:nth-child(2n) { animation-duration: 9s; animation-delay: -3s; }
+.network-nodes circle:nth-child(3n) { animation-duration: 11s; animation-delay: -6s; }
+
+@keyframes node-float {
+    from { transform: translateY(-4px); }
+    to { transform: translateY(5px); }
+}
+
+/* ---------- Filtros ---------- */
+
+/* A seção fixa tem o fundo da página para nada aparecer nos cantos do cartão */
+.filters-card {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    margin: -0.5rem 0;
+    padding: 0.5rem 0;
+    background: var(--bg);
+    /* Cobre também a sombra lateral dos cartões que passam por baixo */
+    box-shadow: -0.5rem 0 var(--bg), 0.5rem 0 var(--bg);
+}
+
+.dashboard { margin-top: 0.5rem; }
+
+.filters-bar {
+    padding: 0.625rem;
+    background: var(--surface-gradient);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.filters-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 11rem;
+    gap: 0.625rem;
+}
+
+#moreFilters { margin-top: 0.625rem; }
+
+.filter-field { position: relative; }
+
+.filter-field > span {
+    position: absolute;
+    top: 0.4rem;
+    left: calc(1.2rem + 1px);
+    right: 2rem;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.filter-field select {
+    width: 100%;
+    height: 3.25rem;
+    padding: 1.2rem 2.25rem 0.1rem 1.2rem;
+    appearance: none;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231a1a1a' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 1.1rem center / 0.7rem,
+        #ffffff;
+    border: 1px solid #858585;
+    border-radius: 1.2rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: border-color 0.3s var(--ease);
+}
+
+.filter-field select:hover { border-color: var(--ink); }
+
+.more-filters-toggle {
+    height: 3.25rem;
+    padding: 0 0.75rem;
+}
+
+.more-filters-toggle i {
+    font-size: 0.75rem;
+    transition: transform 0.3s var(--ease);
+}
+
+.more-filters-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
+
+.filters-toggle {
+    display: none;
+    width: 100%;
+}
+
+.active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.75rem;
+}
+
+.active-filters:has(ul:not([hidden])) { margin-top: 0.5rem; }
+
+.active-filters ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.active-filters li { min-width: 0; max-width: 100%; }
+
+.filter-tag,
+.reset-button {
+    min-height: 2rem;
+    border: 0;
+    border-radius: var(--radius-pill);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.filter-tag {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: min(100%, 24rem);
+    padding: 0 0.85rem;
+    color: #ffffff;
+    background: var(--blue-strong);
+    transition: background-color 0.3s var(--ease);
+}
+
+.filter-tag:hover { background: var(--ink); }
+
+.filter-tag-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.filter-tag-text + span { font-size: 1.15rem; line-height: 1; }
+
+.reset-button {
+    padding: 0 0.5rem;
+    background: transparent;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+/* Ao navegar com Tab, o controle focado não fica escondido atrás da barra */
+.dashboard > :not(.filters-card) :is(a, button, input, select, [tabindex]) {
+    scroll-margin-top: calc(var(--sticky-offset, 0px) + 1rem);
+}
+
+/* ---------- Rodapé ---------- */
+
+.site-footer {
+    margin-top: auto;
+    color: #ffffff;
+    background: var(--footer);
+    border-radius: 48px 48px 0 0;
+}
+
+.dashboard { margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+
+.footer-inner {
+    display: grid;
+    gap: 0.5rem;
+    width: min(calc(100% - 4rem), var(--max-width));
+    margin: 0 auto;
+    padding: 2.25rem 0;
+}
+
+.footer-inner p:not(.footer-brand) { max-width: 70ch; }
+
+.footer-brand {
+    font-family: var(--font-brand);
+    font-size: 1.125rem;
+}
+
+/* ---------- Telas menores ---------- */
+
+@media (max-width: 1000px) {
+    .filters-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) 9rem; }
+}
+
+@media (max-width: 768px) {
+    .filters-toggle { display: inline-flex; }
+    .filters-panel { display: none; }
+
+    .filters-panel.is-open {
+        display: block;
+        max-height: calc(100dvh - 6.5rem);
+        margin-top: 0.625rem;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        /* Espaço para o contorno de foco não ser cortado pela rolagem */
+        padding: 5px;
+    }
+
+    .filters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .more-filters-toggle { grid-column: 1 / -1; height: 2.75rem; }
+    .filter-tag, .reset-button { min-height: 2.75rem; }
+}
+
+@media (max-width: 600px) {
+    .header-inner {
+        grid-template-columns: auto minmax(0, 1fr);
+        width: calc(100% - 2rem);
+        gap: 0.25rem 0.5rem;
+    }
+
+    .project-logo { width: 5.5rem; }
+    .header-text { grid-area: 2 / 1 / 3 / -1; }
+    .header-network { grid-area: 1 / 2; margin-right: -1rem; margin-bottom: 0; }
+    .site-footer { border-radius: 32px 32px 0 0; }
+    .footer-inner { width: calc(100% - 3rem); }
+}
+
+@media (max-width: 480px) {
+    .filters-grid { grid-template-columns: minmax(0, 1fr); }
+}

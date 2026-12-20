@@ -6,6 +6,7 @@ import { renderCharts } from './charts.js';
 import { bindReportDownloads } from './reports.js';
 import {
   bindFilterEvents,
+  bindTableEvents,
   populateFilters,
   readTablePageSize,
   readFilters,
@@ -129,6 +130,7 @@ export function startApp() {
 
   appStarted = true;
   bindFilterEvents(render);
+  bindTableEvents(render);
   bindReportDownloads(() => ({
     model: currentFilteredModel,
     fullModel: baseModel,

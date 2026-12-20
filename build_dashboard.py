@@ -1,4 +1,6 @@
 # -*- coding: utf-8 -*-
+# OBSOLETO: gerador antigo, mantido só como histórico. Não é usado pelo site.
+# A fonte de dados citada abaixo foi encerrada em 20/12/2026. Consulte o README.
 import csv
 import json
 import os

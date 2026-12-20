@@ -1,5 +1,7 @@
 # Dashboard de Presenças e Certificação Implementation Plan
 
+> Documento histórico, de junho de 2026. A fonte de dados mudou em 20/12/2026: consulte o README.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build and publish a source-backed GitHub Pages dashboard for monitoring attendance, absences, dispensas, risk, and presencial certification status for Projeto Nós na Rede.
@@ -54,7 +56,7 @@
 - [ ] **Step 2: Create `src/config.js`**
 
 ```js
-export const SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQoGnE2RG9yDysuCwJubfxoJcbbdC8yfeguHrKOXwxyiIGAKxy71hvp8Uow4-3gucHLQlBOqp24NdaU/pub?gid=1700106572&single=true&output=csv';
+export const SHEET_CSV_URL = 'URL_DA_BASE_PUBLICA (ver src/config.js)';
 
 export const TOTAL_ENCOUNTERS = 5;
 export const PERIODS_PER_ENCOUNTER = 2;
@@ -1113,7 +1115,7 @@ Expected: all tests pass.
 Run:
 
 ```bash
-curl --http1.1 -k -L --retry 3 "https://docs.google.com/spreadsheets/d/e/2PACX-1vQoGnE2RG9yDysuCwJubfxoJcbbdC8yfeguHrKOXwxyiIGAKxy71hvp8Uow4-3gucHLQlBOqp24NdaU/pub?gid=1700106572&single=true&output=csv" | head -n 1
+curl --http1.1 -k -L --retry 3 "URL_DA_BASE_PUBLICA (ver src/config.js)" | head -n 1
 ```
 
 Expected: header includes `EDUCADOR(A)`.

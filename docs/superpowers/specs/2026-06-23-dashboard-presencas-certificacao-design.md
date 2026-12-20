@@ -1,5 +1,7 @@
 # Dashboard de Presenças e Certificação — Projeto Nós na Rede
 
+> Documento histórico, de junho de 2026. A fonte de dados mudou em 20/12/2026: consulte o README.
+
 Data de aprovação do desenho: 23 de junho de 2026  
 Status: desenho aprovado para planejamento de implementação
 
@@ -13,7 +15,7 @@ O painel deve preservar a identidade visual do dashboard existente do projeto, c
 
 O dashboard usará como fonte primária o CSV publicado do Google Sheets:
 
-`https://docs.google.com/spreadsheets/d/e/2PACX-1vQoGnE2RG9yDysuCwJubfxoJcbbdC8yfeguHrKOXwxyiIGAKxy71hvp8Uow4-3gucHLQlBOqp24NdaU/pub?gid=1700106572&single=true&output=csv`
+`URL_DA_BASE_PUBLICA (ver src/config.js)`
 
 A leitura será feita no navegador, com atualização automática no carregamento da página e revalidação periódica. O painel exibirá a data e hora da última atualização bem-sucedida.
 

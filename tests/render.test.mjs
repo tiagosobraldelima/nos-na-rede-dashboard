@@ -427,8 +427,9 @@ test('renderProfileAnalytics renders compact aggregate cards without a table', (
 
   assert.match(document.getElementById('profileSummary').innerHTML, /Perfis vinculados/);
   assert.match(document.getElementById('profileSummary').innerHTML, /80%/);
-  assert.match(document.getElementById('profileSummary').innerHTML, /Grupos protegidos/);
-  assert.match(document.getElementById('profileStatus').textContent, /menos de 5/);
+  assert.match(document.getElementById('profileSummary').innerHTML, /Sem perfil vinculado/);
+  assert.doesNotMatch(document.getElementById('profileSummary').innerHTML, /Grupos protegidos/);
+  assert.equal(document.getElementById('profileStatus').textContent, '');
 });
 
 test('renderProfileAnalytics keeps dashboard usable when complementary data fails', () => {

@@ -129,3 +129,16 @@ test('enrichAttendanceModelWithProfiles adds safe profile fields and filter opti
   assert.deepEqual(enriched.options.racasEtnias, ['Não informado', 'Parda']);
   assert.deepEqual(enriched.options.vinculosProfissionais, ['Contrato', 'Não informado']);
 });
+
+test('name, turma and municipio still link when only one sheet has the state suffix', () => {
+  const semDocumento = { cpf: '', inscricao: '' };
+  const students = [
+    student(1, { ...semDocumento, municipio: 'Piranhas' }),
+    student(2, { ...semDocumento, municipio: 'Água Branca, Alagoas' })
+  ];
+  const profileRows = ['PIRANHAS, ALAGOAS', 'Água Branca'].map((municipio, index) => ({
+    nome_completo: students[index].nome, turma: students[index].turma, municipio
+  }));
+
+  assert.equal(buildProfileAnalytics(students, profileRows).coverage.matched, 2);
+});

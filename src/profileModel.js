@@ -3,7 +3,7 @@ import {
   PROFILE_PRIVACY_MIN_GROUP,
   TOTAL_PERIODS
 } from './config.js';
-import { normalizeValue, percent, titleCasePtBr } from './text.js';
+import { cleanMunicipio, normalizeValue, percent, titleCasePtBr } from './text.js';
 
 const NOT_INFORMED = 'Não informado';
 const PRIVACY_GROUP = 'Outros/agrupado por privacidade';
@@ -84,7 +84,7 @@ function normalizeProfile(row, index) {
     inscricao: normalizedKey(row.n_inscricao),
     nomeKey: normalizedKey(row.nome_completo || row.nome),
     turmaKey: normalizedKey(row.turma),
-    municipioKey: normalizedKey(row.municipio),
+    municipioKey: normalizedKey(cleanMunicipio(row.municipio)),
     genero: normalizeGender(row.iden_genero || row.identidade_genero || row.genero),
     racaEtnia: normalizeRace(row.raca_etnia || row.raca || row.etnia),
     vinculoProfissional: cleanCategory(row.vinculo_profissional || row.vinculo || row.profissao),
@@ -121,7 +121,7 @@ function studentKeys(student) {
     composite: [
       student.nome,
       student.turma,
-      student.municipio
+      cleanMunicipio(student.municipio)
     ].map(normalizedKey).join('::')
   };
 }

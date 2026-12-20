@@ -8,7 +8,6 @@ import {
   bindFilterEvents,
   bindTableEvents,
   populateFilters,
-  readTablePageSize,
   readFilters,
   renderKpis,
   renderLoadState,
@@ -133,8 +132,6 @@ export function startApp() {
   bindTableEvents(render);
   bindReportDownloads(() => ({
     model: currentFilteredModel,
-    fullModel: baseModel,
-    tablePageSize: readTablePageSize(),
     filters: readFilters()
   }));
   loadData();

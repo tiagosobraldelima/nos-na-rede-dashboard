@@ -27,7 +27,7 @@ const names = (students) => students.map(({ nome }) => nome);
 
 function setupDocument(values = {}) {
   const elements = {};
-  for (const id of ['riskList', 'riskDisplayStatus', 'riskPageSize', 'studentTable', 'tableDisplayStatus', 'tablePageSize']) {
+  for (const id of ['riskTitle', 'riskHighNote', 'riskList', 'riskDisplayStatus', 'riskPageSize', 'studentTable', 'tableDisplayStatus', 'tablePageSize']) {
     elements[id] = { innerHTML: '', textContent: '', value: values[id] ?? '10' };
   }
   globalThis.document = { getElementById: (id) => elements[id] ?? null };
@@ -98,7 +98,7 @@ test('participant sort covers every record before the row limit and survives new
   assert.deepEqual(renderedNames(elements.studentTable.innerHTML), ['P5', 'P4']);
 
   setTableSort('table', null);
-  assert.match(elements.tableDisplayStatus.textContent, /prioridade de risco/);
+  assert.match(elements.tableDisplayStatus.textContent, /por prioridade\./);
 });
 
 test('risk list labels the two risk levels and sorts apart from the participant table', (t) => {
@@ -120,4 +120,26 @@ test('risk list labels the two risk levels and sorts apart from the participant 
   setTableSort('risk', { key: 'nome', direction: 'asc' });
   assert.deepEqual(renderedNames(elements.riskList.innerHTML), ['Ana', 'Bia']);
   assert.equal(elements.studentTable.innerHTML, participantHtml);
+});
+
+test('risk list title, note, count and empty state follow who is listed', () => {
+  const elements = setupDocument();
+  const naoApto = student('Bia', { situacao: CERTIFICATION_STATUS.naoApto });
+  const riscoAlto = student('Ana', { observacao: 'Risco alto: precisa validar todos os períodos restantes.' });
+
+  renderRiskList([naoApto, riscoAlto]);
+  assert.equal(elements.riskTitle.textContent, 'Participantes não aptos ou em risco');
+  assert.equal(elements.riskHighNote.hidden, false);
+  assert.match(elements.riskDisplayStatus.textContent, /2 de 2 participantes não aptos ou em risco, por prioridade\./);
+
+  renderRiskList([naoApto]);
+  assert.equal(elements.riskTitle.textContent, 'Participantes não aptos');
+  assert.equal(elements.riskHighNote.hidden, true);
+  assert.match(elements.riskDisplayStatus.textContent, /1 de 1 participantes não aptos, por prioridade\./);
+
+  renderRiskList([]);
+  assert.equal(elements.riskTitle.textContent, 'Participantes não aptos');
+  assert.equal(elements.riskHighNote.hidden, true);
+  assert.match(elements.riskList.innerHTML, /Nenhum participante não apto ou em risco/);
+  assert.equal(elements.riskDisplayStatus.textContent, 'Exibindo 0 de 0 participantes não aptos.');
 });

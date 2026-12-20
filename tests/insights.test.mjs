@@ -14,7 +14,7 @@ function setup(...ids) {
 
 const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').replace(/ ([.,:])/g, '$1').trim();
 
-test('renderKpis names the two certification rules differently', () => {
+test('renderKpis shows one certification rule', () => {
   const { kpiGrid } = setup('kpiGrid');
   renderKpis({
     totalCursistas: 371, aptos: 206, aptosCertificacao: 207, acompanhamento: 1, naoAptos: 164,
@@ -23,7 +23,8 @@ test('renderKpis names the two certification rules differently', () => {
 
   const content = text(kpiGrid.innerHTML);
   assert.match(content, /Já atingiram 7 períodos 206 55,5%/);
-  assert.match(content, /Até 3 faltas: 207/);
+  assert.match(content, /Frequência mínima garantida/);
+  assert.doesNotMatch(content, /Até 3 faltas|207/);
   assert.match(content, /1 não pode mais faltar/);
   assert.match(content, /Não aptos 164/);
   assert.doesNotMatch(content, /Aptos a certificar|undefined|NaN/);

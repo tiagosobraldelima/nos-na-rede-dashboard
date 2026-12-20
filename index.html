@@ -131,11 +131,6 @@
         <section id="chartsGrid" class="charts-grid" aria-label="Gráficos do dashboard">
             <p id="chartsEmpty" class="panel charts-empty empty-state" hidden></p>
             <article class="panel chart-panel">
-                <h2>Status de certificação</h2>
-                <p class="chart-description">Cursistas em cada situação e percentual do recorte.</p>
-                <div class="chart-box"><canvas id="statusChart"></canvas></div>
-            </article>
-            <article class="panel chart-panel">
                 <h2>Presença por encontro</h2>
                 <p class="chart-description">Períodos registrados; são dois por cursista em cada encontro.</p>
                 <ul class="chart-legend">
@@ -146,7 +141,7 @@
                 </ul>
                 <div class="chart-box"><canvas id="encounterChart"></canvas></div>
             </article>
-            <article class="panel chart-panel chart-panel-wide">
+            <article class="panel chart-panel">
                 <h2>Situação por turma, município e educador(a)</h2>
                 <p class="chart-description">A barra mostra o número de cursistas; o percentual ao lado é a frequência média.</p>
                 <ul class="chart-legend">
@@ -173,7 +168,7 @@
 
         <section class="panel risk-panel" aria-labelledby="riskTitle">
             <div class="section-heading">
-                <h2 id="riskTitle">Participantes em risco de não certificação</h2>
+                <h2 id="riskTitle">Participantes não aptos</h2>
                 <div class="table-controls">
                     <div class="mobile-sort">
                         <label class="table-select" for="riskSort">
@@ -210,14 +205,14 @@
                             <button type="button" id="downloadRiskPdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>PDF</button>
                             <button type="button" id="downloadRiskCsv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i>CSV</button>
                             <button type="button" id="downloadRiskXlsx"><i class="fa-solid fa-file-excel" aria-hidden="true"></i>XLSX</button>
-                            <p>Inclui todos os participantes em risco nos filtros atuais e o resumo por turma.</p>
+                            <p>Inclui a lista completa nos filtros atuais e o resumo por turma.</p>
                         </div>
                     </div>
                 </div>
             </div>
             <p class="table-note">
                 <strong>Não apto:</strong> não alcança mais os 7 períodos válidos exigidos.
-                <strong>Risco alto:</strong> precisa validar todos os períodos restantes.
+                <span id="riskHighNote" hidden><strong>Risco alto:</strong> precisa validar todos os períodos restantes.</span>
             </p>
             <div class="table-meta">
                 <p id="riskDisplayStatus" aria-live="polite"></p>
@@ -290,7 +285,7 @@
                             <button type="button" id="downloadTablePdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>PDF</button>
                             <button type="button" id="downloadTableCsv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i>CSV</button>
                             <button type="button" id="downloadTableXlsx"><i class="fa-solid fa-file-excel" aria-hidden="true"></i>XLSX</button>
-                            <p>Inclui todos os participantes filtrados. Com “Exibir: Todos”, inclui a base completa.</p>
+                            <p>Inclui todos os participantes dos filtros atuais, mesmo os que não aparecem na tabela.</p>
                         </div>
                     </div>
                 </div>

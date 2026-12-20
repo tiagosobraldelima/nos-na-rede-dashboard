@@ -532,3 +532,13 @@ test('ignores placeholder rows but keeps rows with any student identification', 
   ]);
   assert.equal(students.length, 2);
 });
+
+test('municipio drops the state suffix and groups both spellings', () => {
+  const names = ['PIRANHAS, ALAGOAS', 'Piranhas', 'Piranhas, AL', 'Piranhas - AL', "Olho d'Água das Flores", '-'];
+  const { students, options } = buildAttendanceModel(names.map((municipio, index) => ({
+    nome: `Cursista ${index}`, cpf: `${index + 1}`, municipio, n_encontro: '1', turno_1: 'PRESENTE'
+  })));
+
+  assert.equal(students.length, names.length);
+  assert.deepEqual(options.municipios, ['-', "Olho d'Água das Flores", 'Piranhas']);
+});

@@ -11,9 +11,12 @@ O painel lê dados publicados em CSV pelo Google Sheets, calcula o critério de 
 
 ## Fonte de dados
 
-A fonte oficial usada pelo dashboard é a planilha pública publicada como CSV:
+O dashboard lê uma planilha pública reduzida, "Nós na Rede - Base pública do dashboard (sem CPF)", publicada como CSV em duas abas:
 
-https://docs.google.com/spreadsheets/d/e/2PACX-1vQoGnE2RG9yDysuCwJubfxoJcbbdC8yfeguHrKOXwxyiIGAKxy71hvp8Uow4-3gucHLQlBOqp24NdaU/pub?gid=1700106572&single=true&output=csv
+- Presenças: https://docs.google.com/spreadsheets/d/e/2PACX-1vRMq562YxfihMGBIc_OtnDpO5Bz-AsA9WD2WTnxCoHV8-UpNC5JbfMfMkDWqNoaznRjhMIXe4gV8JSA/pub?gid=0&single=true&output=csv
+- Perfil: https://docs.google.com/spreadsheets/d/e/2PACX-1vRMq562YxfihMGBIc_OtnDpO5Bz-AsA9WD2WTnxCoHV8-UpNC5JbfMfMkDWqNoaznRjhMIXe4gV8JSA/pub?gid=1001&single=true&output=csv
+
+As abas puxam dados das planilhas originais por fórmula, escolhendo as colunas pelo nome. CPF, e-mail, telefone e PCD não são publicados. As duas bases são cruzadas pelo número de inscrição. Se uma dessas colunas for renomeada na planilha original, o nome precisa ser atualizado também na fórmula da planilha pública.
 
 Quando a planilha for atualizada no Google Sheets e a publicação em CSV refletir essa alteração, o dashboard passa a consumir os novos dados automaticamente.
 

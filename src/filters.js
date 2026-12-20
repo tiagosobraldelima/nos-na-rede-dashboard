@@ -46,7 +46,6 @@ function getStudentSearchKey(student) {
   if (key === undefined) {
     key = normalizeSearch([
       student.nome,
-      student.cpf,
       student.inscricao,
       student.turma,
       student.municipio,

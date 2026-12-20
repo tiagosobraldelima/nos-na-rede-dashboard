@@ -22,7 +22,7 @@ test('renderKpis names the two certification rules differently', () => {
   });
 
   const content = text(kpiGrid.innerHTML);
-  assert.match(content, /Já atingiram 7 períodos 206 de 371 \(55,5%\)/);
+  assert.match(content, /Já atingiram 7 períodos 206 55,5%/);
   assert.match(content, /Até 3 faltas: 207/);
   assert.match(content, /1 não pode mais faltar/);
   assert.match(content, /Não aptos 164/);

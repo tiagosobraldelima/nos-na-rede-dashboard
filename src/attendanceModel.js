@@ -145,6 +145,15 @@ function uniqueCount(items, selector) {
   return new Set(items.map(selector).filter(Boolean)).size;
 }
 
+// "-" e "Não informado" marcam falta de valor: não contam como turma, município ou educador(a).
+function uniqueRealCount(items, selector) {
+  return uniqueCount(items, (item) => {
+    const value = selector(item);
+    const normalized = normalizeValue(value);
+    return /^[-–—\s]*$/.test(normalized) || /^NAO INFORMAD[AO]$/.test(normalized) ? '' : value;
+  });
+}
+
 function buildSummary(students) {
   const totalCursistas = students.length;
   const aptos = students.filter((student) => student.situacao === CERTIFICATION_STATUS.apto).length;
@@ -164,9 +173,9 @@ function buildSummary(students) {
 
   return {
     totalCursistas,
-    totalTurmas: uniqueCount(students, (student) => student.turma),
-    totalMunicipios: uniqueCount(students, (student) => student.municipio),
-    totalEducadores: uniqueCount(students, (student) => student.educador),
+    totalTurmas: uniqueRealCount(students, (student) => student.turma),
+    totalMunicipios: uniqueRealCount(students, (student) => student.municipio),
+    totalEducadores: uniqueRealCount(students, (student) => student.educador),
     periodosPorCursista: TOTAL_PERIODS,
     periodosPrevistosTotal: totalCursistas * TOTAL_PERIODS,
     presencas,

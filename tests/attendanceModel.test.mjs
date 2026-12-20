@@ -508,3 +508,16 @@ test('filters first encounter including students with automatic dispensa', () =>
 
   assert.deepEqual(filtered.students.map((student) => student.nome), ['Ana Maria', 'Bruno Lima']);
 });
+
+test('summary counts ignore missing turma, municipio and educador without dropping the student', () => {
+  const row = { n_encontro: '1', turno_1: 'PRESENTE', turno_2: 'PRESENTE' };
+  const { summary } = buildAttendanceModel([
+    { ...row, nome: 'Ana', cpf: '1', turma: 'A', municipio: 'Maceió', educador_a: 'Maria' },
+    { ...row, nome: 'Bia', cpf: '2', turma: '-', municipio: '-', educador_a: '' }
+  ]);
+
+  assert.equal(summary.totalCursistas, 2);
+  assert.equal(summary.totalTurmas, 1);
+  assert.equal(summary.totalMunicipios, 1);
+  assert.equal(summary.totalEducadores, 1);
+});

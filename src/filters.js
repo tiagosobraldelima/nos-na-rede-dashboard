@@ -81,11 +81,14 @@ function studentMatchesFilter(student, filters = {}, ignoredKey = '', buscaNorma
   return Object.entries(checks).every(([key, check]) => key === ignoredKey || check());
 }
 
+// Na planilha, "-" marca campo sem valor: não é opção de filtro.
+const isRealOption = (value) => Boolean(value) && !/^[-–—\s]+$/.test(value);
+
 function optionsFor(model, filters, ignoredKey, selector, buscaNormalized = '') {
   return [...new Set((model.students ?? [])
     .filter((student) => studentMatchesFilter(student, filters, ignoredKey, buscaNormalized))
     .map(selector)
-    .filter(Boolean))]
+    .filter(isRealOption))]
     .sort((a, b) => String(a).localeCompare(String(b), 'pt-BR'));
 }
 

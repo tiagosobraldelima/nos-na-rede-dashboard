@@ -205,19 +205,21 @@ test('populateFilters restricts educator options to the selected turma', () => {
   assert.equal(educadorSelect.value, 'Todos');
 });
 
-test('populateFilters hides the missing educator option but keeps it in other filters', () => {
+test('populateFilters hides missing values that are not useful as filter options', () => {
   setupDocument();
   populateFilters({
     students: [
       { nome: 'Ana', turma: 'A', municipio: 'Não Informado', educador: 'Maria' },
-      { nome: 'Bia', turma: '-', municipio: 'Maceió', educador: 'Não Informado' }
+      { nome: 'Bia', turma: '-', municipio: '-', educador: 'Não Informado', statusInscricao: '-' }
     ]
   });
 
   const educador = document.getElementById('filterEducador').innerHTML;
   assert.match(educador, /Maria/);
   assert.doesNotMatch(educador, /Não Informado/);
-  assert.match(document.getElementById('filterTurma').innerHTML, />-</);
+  for (const id of ['filterTurma', 'filterMunicipio', 'filterStatusInscricao']) {
+    assert.doesNotMatch(document.getElementById(id).innerHTML, />-</);
+  }
   assert.match(document.getElementById('filterMunicipio').innerHTML, /Não Informado/);
 });
 

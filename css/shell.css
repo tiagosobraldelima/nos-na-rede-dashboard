@@ -59,11 +59,6 @@ body {
     letter-spacing: -0.015em;
 }
 
-.header-description {
-    margin-top: 0.3rem;
-    color: var(--muted);
-}
-
 .update-status {
     display: flex;
     align-items: baseline;

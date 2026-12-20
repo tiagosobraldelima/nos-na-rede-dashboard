@@ -8,22 +8,18 @@
     <link rel="apple-touch-icon" href="assets/favicon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&family=Slackey&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=Slackey&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/shell.css">
+    <link rel="stylesheet" href="css/insights.css">
+    <link rel="stylesheet" href="css/tables.css">
 </head>
 <body>
-    <div class="background-shapes" aria-hidden="true">
-        <span class="shape shape-blue"></span>
-        <span class="shape shape-pink"></span>
-        <span class="shape shape-yellow"></span>
-        <span class="shape shape-green"></span>
-    </div>
-
     <header class="site-header">
         <div class="brand-block">
             <div class="brand-heading">
@@ -151,25 +147,32 @@
             </div>
         </section>
 
-        <section class="panel profile-panel" aria-labelledby="profileTitle">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">Perfil agregado</p>
-                    <h2 id="profileTitle">Análise complementar dos cursistas</h2>
-                </div>
-                <span class="badge badge-privacy">
-                    <i class="fa-solid fa-shield-heart"></i>
-                    Privacidade aplicada
-                </span>
-            </div>
-            <p class="profile-note">
-                A análise cruza a base principal de presença com a planilha complementar pública e exibe apenas
-                recortes agregados. Dados sensíveis e identificadores individuais não são exibidos.
-            </p>
-            <div id="profileSummary" class="profile-summary">
-                <p class="empty-state">A análise de perfil será gerada após o carregamento dos dados.</p>
-            </div>
-            <p id="profileStatus" class="download-status" aria-live="polite"></p>
+        <section class="charts-grid" aria-label="Gráficos do dashboard">
+            <article class="panel chart-panel">
+                <h2>Status de certificação</h2>
+                <p class="chart-description">Distribuição dos cursistas entre aptos, em acompanhamento e não aptos no recorte filtrado.</p>
+                <canvas id="statusChart"></canvas>
+            </article>
+            <article class="panel chart-panel">
+                <h2>Presença por encontro</h2>
+                <p class="chart-description">Compara presenças, faltas, dispensas e períodos sem registro em cada encontro presencial.</p>
+                <canvas id="encounterChart"></canvas>
+            </article>
+            <article class="panel chart-panel">
+                <h2>Presença por turma</h2>
+                <p class="chart-description">Mostra a situação dos cursistas em cada turma, facilitando priorização por grupo.</p>
+                <canvas id="turmaChart"></canvas>
+            </article>
+            <article class="panel chart-panel">
+                <h2>Presença por município</h2>
+                <p class="chart-description">Ajuda a comparar o acompanhamento territorial dos cursistas.</p>
+                <canvas id="municipioChart"></canvas>
+            </article>
+            <article class="panel chart-panel chart-panel-wide">
+                <h2>Presença por educador(a)</h2>
+                <p class="chart-description">Consolida o acompanhamento das turmas vinculadas a cada educador(a).</p>
+                <canvas id="educadorChart"></canvas>
+            </article>
         </section>
 
         <section class="panel risk-panel" aria-labelledby="riskTitle">
@@ -230,34 +233,6 @@
                     </tbody>
                 </table>
             </div>
-        </section>
-
-        <section class="charts-grid" aria-label="Gráficos do dashboard">
-            <article class="panel chart-panel">
-                <h2>Status de certificação</h2>
-                <p class="chart-description">Distribuição dos cursistas entre aptos, em acompanhamento e não aptos no recorte filtrado.</p>
-                <canvas id="statusChart"></canvas>
-            </article>
-            <article class="panel chart-panel">
-                <h2>Presença por encontro</h2>
-                <p class="chart-description">Compara presenças, faltas, dispensas e períodos sem registro em cada encontro presencial.</p>
-                <canvas id="encounterChart"></canvas>
-            </article>
-            <article class="panel chart-panel">
-                <h2>Presença por turma</h2>
-                <p class="chart-description">Mostra a situação dos cursistas em cada turma, facilitando priorização por grupo.</p>
-                <canvas id="turmaChart"></canvas>
-            </article>
-            <article class="panel chart-panel">
-                <h2>Presença por município</h2>
-                <p class="chart-description">Ajuda a comparar o acompanhamento territorial dos cursistas.</p>
-                <canvas id="municipioChart"></canvas>
-            </article>
-            <article class="panel chart-panel chart-panel-wide">
-                <h2>Presença por educador(a)</h2>
-                <p class="chart-description">Consolida o acompanhamento das turmas vinculadas a cada educador(a).</p>
-                <canvas id="educadorChart"></canvas>
-            </article>
         </section>
 
         <section class="panel table-panel" aria-labelledby="tableTitle">
@@ -324,6 +299,27 @@
                     </tbody>
                 </table>
             </div>
+        </section>
+
+        <section class="panel profile-panel" aria-labelledby="profileTitle">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Perfil agregado</p>
+                    <h2 id="profileTitle">Análise complementar dos cursistas</h2>
+                </div>
+                <span class="badge badge-privacy">
+                    <i class="fa-solid fa-shield-heart"></i>
+                    Privacidade aplicada
+                </span>
+            </div>
+            <p class="profile-note">
+                A análise cruza a base principal de presença com a planilha complementar pública e exibe apenas
+                recortes agregados. Dados sensíveis e identificadores individuais não são exibidos.
+            </p>
+            <div id="profileSummary" class="profile-summary">
+                <p class="empty-state">A análise de perfil será gerada após o carregamento dos dados.</p>
+            </div>
+            <p id="profileStatus" class="download-status" aria-live="polite"></p>
         </section>
     </main>
 

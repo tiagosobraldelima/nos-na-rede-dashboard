@@ -1,0 +1,140 @@
+/* Base visual: tokens e peças compartilhadas.
+   Medidas e cores seguem brasilia.fiocruz.br/nosnarede. */
+:root {
+    --bg: #eaeaea;
+    --surface: #ffffff;
+    --surface-gradient: linear-gradient(0deg, #f2f3f7 0%, #ffffff 100%);
+    --ink: #1a1a1a;
+    --muted: #595959;
+    --line: #d9dbe1;
+
+    /* Cores da marca: preenchimentos e detalhes, nunca texto pequeno */
+    --blue: #00a3d3;
+    --pink: #eb5d98;
+    --yellow: #ffcf00;
+    --orange: #ff6b35;
+    --red: #e53935;
+    --green: #43a047;
+    --footer: #585858;
+
+    /* Versões escuras para texto e botões (contraste >= 4,5:1 sobre --bg) */
+    --blue-strong: #00627d;
+    --pink-strong: #b3316b;
+    --red-strong: #b3261e;
+    --green-strong: #256b2a;
+    --yellow-strong: #7a4f00;
+
+    --font: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-brand: "Slackey", "Archivo", cursive;
+
+    --radius-card: 29px;
+    --radius-inner: 15px;
+    --radius-pill: 100px;
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-raised: 0 8px 25px rgba(0, 0, 0, 0.15);
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --gap: clamp(0.85rem, 1.4vw, 1.35rem);
+    --pad: clamp(1rem, 1.8vw, 1.75rem);
+    --max-width: 1440px;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+    min-height: 100vh;
+    margin: 0;
+    color: var(--ink);
+    background: var(--bg);
+    font-family: var(--font);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+button, input, select { font: inherit; color: inherit; }
+
+:focus-visible {
+    outline: 3px solid var(--blue-strong);
+    outline-offset: 2px;
+}
+
+h1, h2, h3, p { margin: 0; }
+
+h1, h2, h3 {
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+}
+
+.dashboard {
+    width: min(calc(100% - 2rem), var(--max-width));
+    margin: var(--gap) auto 0;
+    display: grid;
+    gap: var(--gap);
+}
+
+.dashboard > * { min-width: 0; }
+
+.panel {
+    min-width: 0;
+    padding: var(--pad);
+    background: var(--surface-gradient);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.section-heading h2, .panel h2 { font-size: clamp(1.15rem, 1.6vw, 1.4rem); }
+
+/* Botão em pílula, como "Mais Notícias" no site */
+.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-pill);
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.3s var(--ease), color 0.3s var(--ease);
+}
+
+.button:hover { color: #ffffff; background: var(--ink); }
+
+.empty-state { color: var(--muted); }
+
+[hidden] { display: none !important; }
+
+/* Entrada suave: só na primeira carga, nunca na recarga de 60 s */
+@keyframes rise-in {
+    from { opacity: 0; transform: translateY(12px); }
+}
+
+.dashboard > * { animation: rise-in 0.5s var(--ease) backwards; }
+
+@media (max-width: 600px) {
+    .dashboard { width: calc(100% - 1rem); }
+    :root { --radius-card: 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}

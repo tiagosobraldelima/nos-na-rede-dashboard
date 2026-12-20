@@ -34,8 +34,9 @@ export function renderKpis(summary = {}) {
       label: `Já atingiram ${MIN_VALID_PERIODS} períodos`,
       value: summary.aptos,
       percent: summary.percentualAptos,
-      helper: 'Frequência mínima garantida',
-      extra: ['Até 3 faltas', summary.aptosCertificacao]
+      helper: summary.aptosCertificacao === undefined
+        ? 'Frequência mínima garantida'
+        : `Até 3 faltas: ${formatNumber(summary.aptosCertificacao)}`
     },
     {
       tone: 'attention',
@@ -44,7 +45,7 @@ export function renderKpis(summary = {}) {
       percent: summary.percentualAcompanhamento,
       helper: semMargem
         ? `Em risco: ${formatNumber(semMargem)} ${plural(semMargem, 'não pode', 'não podem')} mais faltar`
-        : `Em risco: ainda sem os ${MIN_VALID_PERIODS} períodos`
+        : `Ainda sem os ${MIN_VALID_PERIODS} períodos`
     },
     {
       tone: 'lost',
@@ -56,32 +57,34 @@ export function renderKpis(summary = {}) {
   ];
 
   target.innerHTML = `
-    <h2 class="kpi-title">Situação para certificação</h2>
-    <div class="certification">
-      ${situations.map(({ tone, label, value, percent, helper, extra }) => `
-        <article class="certification-card is-${tone}">
-          <h3>${escapeHtml(label)}</h3>
-          <p class="certification-value">
-            <strong>${formatNumber(value)}</strong>
-            <span>de ${formatNumber(total)} (${formatPercent(percent ?? 0)})</span>
-          </p>
-          <p class="certification-helper">${escapeHtml(helper)}</p>
-          ${extra && extra[1] !== undefined ? `
-            <p class="certification-extra">${escapeHtml(extra[0])}: <strong>${formatNumber(extra[1])}</strong></p>
-          ` : ''}
-        </article>
-      `).join('')}
-    </div>
-    ${figureList('figure-strip', [
+    <article class="panel kpi-panel">
+      <h2>Situação para certificação</h2>
+      <ul class="situations">
+        ${situations.map(({ tone, label, value, percent, helper }) => `
+          <li class="situation is-${tone}">
+            <h3>${escapeHtml(label)}</h3>
+            <p class="situation-value">
+              <strong>${formatNumber(value)}</strong>
+              <span>${formatPercent(percent ?? 0)}</span>
+            </p>
+            <p class="situation-helper">${escapeHtml(helper)}</p>
+          </li>
+        `).join('')}
+      </ul>
+    </article>
+    <article class="panel kpi-panel">
+      <h2>Frequência e abrangência</h2>
+      ${figureList('figure-grid', [
     ['Total de cursistas', formatNumber(total)],
     ['Taxa de frequência', formatPercent(summary.percentualGeralFrequencia ?? 0)],
     ['Presenças', formatNumber(summary.presencas)],
     ['Faltas', formatNumber(summary.faltas)],
-    ['Municípios', formatNumber(summary.totalMunicipios)],
     ['Turmas', formatNumber(summary.totalTurmas)],
+    ['Municípios', formatNumber(summary.totalMunicipios)],
     ['Educadores(as)', formatNumber(summary.totalEducadores)],
     ['Desistentes', formatNumber(summary.desistentes), `(${formatPercent(summary.percentualDesistentes ?? 0)})`]
   ])}
+    </article>
   `;
 }
 
@@ -90,13 +93,22 @@ function joinClauses(clauses) {
   return `${clauses.slice(0, -1).join(', ')} e ${clauses.at(-1)}`;
 }
 
+// O resumo é lido por leitores de tela a cada mudança; sem isto, a recarga de 60 s o repetiria.
+const lastSummary = new WeakMap();
+
+function setIfChanged(target, html) {
+  if (lastSummary.get(target) === html) return;
+  lastSummary.set(target, html);
+  target.innerHTML = html;
+}
+
 export function renderReportSummary(summary = {}) {
   const target = element('reportSummary');
   if (!target) return;
 
   const total = summary.totalCursistas ?? 0;
   if (!total) {
-    target.innerHTML = '<p>Nenhum cursista corresponde aos filtros aplicados.</p>';
+    setIfChanged(target, '<p>Nenhum cursista corresponde aos filtros aplicados.</p>');
     return;
   }
 
@@ -108,11 +120,11 @@ export function renderReportSummary(summary = {}) {
     .filter(([value]) => value > 0)
     .map(([value, singular, pluralForm]) => count(value, singular, pluralForm));
 
-  target.innerHTML = `
+  setIfChanged(target, `
     <p>O recorte reúne <strong>${count(total, 'cursista', 'cursistas')}</strong> em
     ${count(summary.totalTurmas, 'turma', 'turmas')}, com ${count(summary.totalEducadores, 'educador(a)', 'educadores(as)')}
     e <strong>${formatPercent(summary.percentualGeralFrequencia ?? 0)}</strong> de frequência${clauses.length ? `: ${joinClauses(clauses)}` : ''}.</p>
-  `;
+  `);
 }
 
 export function renderProfileAnalytics(profileAnalytics, loadIssue = '') {
@@ -132,10 +144,10 @@ export function renderProfileAnalytics(profileAnalytics, loadIssue = '') {
     if (unavailable) statusTarget.classList.add('is-error');
   }
 
-  summaryTarget.innerHTML = figureList('profile-figures', [
+  summaryTarget.innerHTML = figureList('figure-grid profile-figures', [
+    ['Registros complementares', formatNumber(coverage.totalProfiles), `${formatNumber(coverage.profileOnly)} sem vínculo com a base de presenças`],
     ['Perfis vinculados', formatNumber(coverage.matched), `${formatPercent(coverage.percentMatched ?? 0)} da base de presenças`],
-    ['Sem perfil vinculado', formatNumber(coverage.unmatchedAttendance), 'na base de presenças'],
-    ['Registros complementares', formatNumber(coverage.totalProfiles), `${formatNumber(coverage.profileOnly)} sem vínculo no recorte`],
-    ['Grupos protegidos', formatNumber(analytics.smallGroupsCollapsed), 'agrupados por privacidade']
+    ['Sem perfil vinculado', formatNumber(coverage.unmatchedAttendance), 'Na base de presenças'],
+    ['Grupos protegidos', formatNumber(analytics.smallGroupsCollapsed), 'Agrupados por privacidade']
   ]);
 }

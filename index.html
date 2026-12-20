@@ -21,168 +21,178 @@
 </head>
 <body>
     <header class="site-header">
-        <div class="brand-block">
-            <div class="brand-heading">
-                <img
-                    src="assets/nos-na-rede-logo.png"
-                    alt="Logo do Projeto Nós na Rede"
-                    class="project-logo"
-                    width="500"
-                    height="500"
-                >
-                <div>
-                    <p class="eyebrow">Projeto Nós na Rede</p>
-                    <h1>Controle de presenças e certificação</h1>
-                    <p class="header-description">
-                        Acompanhe frequência, situação de inscrição, risco de não certificação e evolução dos encontros
-                        presenciais das turmas do projeto.
-                    </p>
-                </div>
+        <div class="header-inner">
+            <img
+                src="assets/nos-na-rede-logo.png"
+                alt=""
+                class="project-logo"
+                width="500"
+                height="500"
+            >
+            <div class="header-text">
+                <p class="header-brand">Nós na Rede</p>
+                <h1>Controle de presenças e certificação</h1>
+                <p class="header-description">Frequência, situação e risco de não certificação nas turmas do projeto.</p>
+                <p id="loadStatus" class="update-status">
+                    <i class="fa-solid fa-rotate status-icon-loading" aria-hidden="true"></i>
+                    <i class="fa-solid fa-circle-check status-icon-ok" aria-hidden="true"></i>
+                    <i class="fa-solid fa-triangle-exclamation status-icon-error" aria-hidden="true"></i>
+                    <span id="lastUpdated">Aguardando carregamento dos dados</span>
+                </p>
             </div>
-        </div>
-        <div id="loadStatus" class="update-status" aria-label="Status de atualização">
-            <i class="fa-solid fa-rotate"></i>
-            <span id="lastUpdated">Aguardando carregamento dos dados</span>
+            <div class="header-network" aria-hidden="true">
+                <svg viewBox="0 0 640 200" preserveAspectRatio="xMaxYMid slice" focusable="false">
+                    <g class="network-wires">
+                        <path stroke="#ff6b35" d="M-20 150 C70 40 150 190 250 96 S420 20 500 92 S610 170 680 90"/>
+                        <path stroke="#ffcf00" d="M-20 60 C90 130 170 10 270 58 S400 178 520 148 S620 60 680 40"/>
+                        <path stroke="#b9a5e0" d="M-20 110 C60 170 190 120 250 96 S380 120 430 40 S590 -10 680 70"/>
+                        <path stroke="#00a3d3" d="M-20 180 C110 190 200 160 330 152 S470 60 590 58 S650 90 680 130"/>
+                    </g>
+                    <g class="network-nodes">
+                        <circle cx="122" cy="112" r="8" fill="#ffcf00"/>
+                        <circle cx="250" cy="96" r="15" fill="#eb5d98"/>
+                        <circle cx="330" cy="152" r="10" fill="#00a3d3"/>
+                        <circle cx="430" cy="40" r="12" fill="#ff6b35"/>
+                        <circle cx="500" cy="92" r="20" fill="#00a3d3"/>
+                        <circle cx="520" cy="148" r="9" fill="#ffcf00"/>
+                        <circle cx="590" cy="58" r="13" fill="#eb5d98"/>
+                    </g>
+                </svg>
+            </div>
         </div>
     </header>
 
     <main class="dashboard">
         <section class="filters-card" aria-labelledby="filtersTitle">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">Filtros</p>
-                    <h2 id="filtersTitle">Refine a análise</h2>
-                </div>
-                <button type="button" id="resetFilters" class="reset-button">
-                    <i class="fa-solid fa-filter-circle-xmark"></i>
-                    Limpar filtros
+            <div class="filters-bar">
+                <h2 id="filtersTitle" class="visually-hidden">Filtros</h2>
+                <button type="button" id="toggleFilters" class="button filters-toggle" aria-expanded="false" aria-controls="filtersPanel">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i>
+                    <span id="toggleFiltersLabel">Filtros</span>
                 </button>
-            </div>
-
-            <div class="filters-grid">
-                <label for="filterTurma">
-                    Turma
-                    <select id="filterTurma">
-                        <option value="">Todas as turmas</option>
-                    </select>
-                </label>
-                <label for="filterMunicipio">
-                    Município
-                    <select id="filterMunicipio">
-                        <option value="">Todos os municípios</option>
-                    </select>
-                </label>
-                <label for="filterEducador">
-                    Educador(a)
-                    <select id="filterEducador">
-                        <option value="">Todos os educadores</option>
-                    </select>
-                </label>
-                <label for="filterGenero">
-                    Identidade de gênero
-                    <select id="filterGenero">
-                        <option value="">Todas as identidades</option>
-                    </select>
-                </label>
-                <label for="filterRacaEtnia">
-                    Raça/etnia
-                    <select id="filterRacaEtnia">
-                        <option value="">Todas as raças/etnias</option>
-                    </select>
-                </label>
-                <label for="filterVinculoProfissional">
-                    Vínculo profissional
-                    <select id="filterVinculoProfissional">
-                        <option value="">Todos os vínculos</option>
-                    </select>
-                </label>
-                <label for="filterSituacao">
-                    Situação
-                    <select id="filterSituacao">
-                        <option value="">Todas as situações</option>
-                    </select>
-                </label>
-                <label for="filterStatusInscricao">
-                    Status de inscrição
-                    <select id="filterStatusInscricao">
-                        <option value="">Todos os status</option>
-                    </select>
-                </label>
+                <div id="filtersPanel" class="filters-panel">
+                    <div class="filters-grid">
+                        <label class="filter-field" for="filterTurma">
+                            <span>Turma</span>
+                            <select id="filterTurma"><option value="Todos">Todos</option></select>
+                        </label>
+                        <label class="filter-field" for="filterMunicipio">
+                            <span>Município</span>
+                            <select id="filterMunicipio"><option value="Todos">Todos</option></select>
+                        </label>
+                        <label class="filter-field" for="filterEducador">
+                            <span>Educador(a)</span>
+                            <select id="filterEducador"><option value="Todos">Todos</option></select>
+                        </label>
+                        <label class="filter-field" for="filterSituacao">
+                            <span>Situação</span>
+                            <select id="filterSituacao"><option value="Todos">Todos</option></select>
+                        </label>
+                        <button type="button" id="toggleMoreFilters" class="button more-filters-toggle" aria-expanded="false" aria-controls="moreFilters">
+                            <span id="toggleMoreFiltersLabel">Mais filtros</span>
+                            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <div id="moreFilters" class="filters-grid" hidden>
+                        <label class="filter-field" for="filterGenero">
+                            <span>Identidade de gênero</span>
+                            <select id="filterGenero"><option value="Todos">Todos</option></select>
+                        </label>
+                        <label class="filter-field" for="filterRacaEtnia">
+                            <span>Raça/etnia</span>
+                            <select id="filterRacaEtnia"><option value="Todos">Todos</option></select>
+                        </label>
+                        <label class="filter-field" for="filterVinculoProfissional">
+                            <span>Vínculo profissional</span>
+                            <select id="filterVinculoProfissional"><option value="Todos">Todos</option></select>
+                        </label>
+                        <label class="filter-field" for="filterStatusInscricao">
+                            <span>Status de inscrição</span>
+                            <select id="filterStatusInscricao"><option value="Todos">Todos</option></select>
+                        </label>
+                    </div>
+                    <div class="active-filters">
+                        <ul id="activeFilters" aria-label="Filtros ativos" hidden></ul>
+                        <button type="button" id="resetFilters" class="reset-button" hidden>Limpar filtros</button>
+                    </div>
+                </div>
             </div>
         </section>
 
         <section id="kpiGrid" class="kpi-grid" aria-label="Indicadores principais">
-            <article class="kpi-card">
-                <span class="kpi-icon blue"><i class="fa-solid fa-users"></i></span>
-                <p>Participantes filtrados</p>
-                <strong data-kpi="students">--</strong>
-            </article>
-            <article class="kpi-card">
-                <span class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></span>
-                <p>Elegíveis à certificação</p>
-                <strong data-kpi="certified">--</strong>
-            </article>
-            <article class="kpi-card">
-                <span class="kpi-icon yellow"><i class="fa-solid fa-calendar-check"></i></span>
-                <p>Presença média</p>
-                <strong data-kpi="attendance">--</strong>
-            </article>
-            <article class="kpi-card">
-                <span class="kpi-icon red"><i class="fa-solid fa-triangle-exclamation"></i></span>
-                <p>Em risco</p>
-                <strong data-kpi="risk">--</strong>
-            </article>
+            <p class="empty-state">Os indicadores aparecem após o carregamento dos dados.</p>
         </section>
 
-        <section class="panel report-panel" aria-labelledby="reportSummaryTitle">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">Leitura do recorte</p>
-                    <h2 id="reportSummaryTitle">Resumo interpretativo</h2>
-                </div>
-                <span class="badge">Atualizado pelos filtros</span>
-            </div>
+        <section class="report-panel" aria-label="Resumo do recorte">
             <div id="reportSummary" class="report-summary">
                 <p class="empty-state">O resumo será gerado após o carregamento dos dados.</p>
             </div>
         </section>
 
-        <section class="charts-grid" aria-label="Gráficos do dashboard">
+        <section id="chartsGrid" class="charts-grid" aria-label="Gráficos do dashboard">
+            <p id="chartsEmpty" class="panel charts-empty empty-state" hidden></p>
             <article class="panel chart-panel">
                 <h2>Status de certificação</h2>
-                <p class="chart-description">Distribuição dos cursistas entre aptos, em acompanhamento e não aptos no recorte filtrado.</p>
-                <canvas id="statusChart"></canvas>
+                <p class="chart-description">Cursistas em cada situação e percentual do recorte.</p>
+                <div class="chart-box"><canvas id="statusChart"></canvas></div>
             </article>
             <article class="panel chart-panel">
                 <h2>Presença por encontro</h2>
-                <p class="chart-description">Compara presenças, faltas, dispensas e períodos sem registro em cada encontro presencial.</p>
-                <canvas id="encounterChart"></canvas>
-            </article>
-            <article class="panel chart-panel">
-                <h2>Presença por turma</h2>
-                <p class="chart-description">Mostra a situação dos cursistas em cada turma, facilitando priorização por grupo.</p>
-                <canvas id="turmaChart"></canvas>
-            </article>
-            <article class="panel chart-panel">
-                <h2>Presença por município</h2>
-                <p class="chart-description">Ajuda a comparar o acompanhamento territorial dos cursistas.</p>
-                <canvas id="municipioChart"></canvas>
+                <p class="chart-description">Períodos registrados; são dois por cursista em cada encontro.</p>
+                <ul class="chart-legend">
+                    <li class="legend-ok">Presenças</li>
+                    <li class="legend-excused">Dispensas</li>
+                    <li class="legend-lost">Faltas</li>
+                    <li class="legend-empty">Sem registro</li>
+                </ul>
+                <div class="chart-box"><canvas id="encounterChart"></canvas></div>
             </article>
             <article class="panel chart-panel chart-panel-wide">
-                <h2>Presença por educador(a)</h2>
-                <p class="chart-description">Consolida o acompanhamento das turmas vinculadas a cada educador(a).</p>
-                <canvas id="educadorChart"></canvas>
+                <h2>Situação por turma, município e educador(a)</h2>
+                <p class="chart-description">A barra mostra o número de cursistas; o percentual ao lado é a frequência média.</p>
+                <ul class="chart-legend">
+                    <li class="legend-ok">Já atingiram 7 períodos</li>
+                    <li class="legend-attention">Em acompanhamento</li>
+                    <li class="legend-lost">Não aptos</li>
+                </ul>
+                <div class="chart-groups">
+                    <div class="chart-group">
+                        <h3>Turma</h3>
+                        <div class="chart-box"><canvas id="turmaChart"></canvas></div>
+                    </div>
+                    <div class="chart-group">
+                        <h3>Município</h3>
+                        <div class="chart-box"><canvas id="municipioChart"></canvas></div>
+                    </div>
+                    <div class="chart-group chart-group-wide">
+                        <h3>Educador(a)</h3>
+                        <div class="chart-box"><canvas id="educadorChart"></canvas></div>
+                    </div>
+                </div>
             </article>
         </section>
 
         <section class="panel risk-panel" aria-labelledby="riskTitle">
             <div class="section-heading">
-                <div>
-                    <p class="eyebrow">Atenção prioritária</p>
-                    <h2 id="riskTitle">Participantes em risco de não certificação</h2>
-                </div>
-                <div class="risk-actions" aria-label="Controles e downloads do relatório de atenção prioritária">
-                    <label class="page-size-control" for="riskPageSize">
+                <h2 id="riskTitle">Participantes em risco de não certificação</h2>
+                <div class="table-controls">
+                    <div class="mobile-sort">
+                        <label class="table-select" for="riskSort">
+                            Ordenar por
+                            <select id="riskSort" autocomplete="off">
+                                <option value="" selected>Prioridade</option>
+                                <option value="nome">Nome</option>
+                                <option value="turma">Turma</option>
+                                <option value="municipio">Município</option>
+                                <option value="educador">Educador(a)</option>
+                                <option value="periodosValidos">Válidos</option>
+                                <option value="faltas">Faltas</option>
+                                <option value="risco">Situação</option>
+                            </select>
+                        </label>
+                        <button type="button" id="riskSortDirection" class="button" hidden>Crescente</button>
+                    </div>
+                    <label class="table-select" for="riskPageSize">
                         Exibir
                         <select id="riskPageSize">
                             <option value="10" selected>10</option>
@@ -192,61 +202,77 @@
                             <option value="all">Todos</option>
                         </select>
                     </label>
-                    <span class="badge badge-red">Critério presencial</span>
-                    <button type="button" id="downloadRiskPdf" class="download-button download-button-red">
-                        <i class="fa-solid fa-file-pdf"></i>
-                        PDF
-                    </button>
-                    <button type="button" id="downloadRiskCsv" class="download-button">
-                        <i class="fa-solid fa-file-csv"></i>
-                        CSV
-                    </button>
-                    <button type="button" id="downloadRiskXlsx" class="download-button">
-                        <i class="fa-solid fa-file-excel"></i>
-                        XLSX
-                    </button>
+                    <div class="download-menu">
+                        <button type="button" id="downloadRiskToggle" class="button" aria-expanded="false" aria-controls="downloadRiskMenu">
+                            <i class="fa-solid fa-download" aria-hidden="true"></i>
+                            Baixar
+                        </button>
+                        <div id="downloadRiskMenu" class="download-options" role="group" aria-label="Formato do arquivo" hidden>
+                            <button type="button" id="downloadRiskPdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>PDF</button>
+                            <button type="button" id="downloadRiskCsv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i>CSV</button>
+                            <button type="button" id="downloadRiskXlsx"><i class="fa-solid fa-file-excel" aria-hidden="true"></i>XLSX</button>
+                            <p>Inclui todos os participantes em risco nos filtros atuais e o resumo por turma.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <p class="risk-report-note">
-                Os downloads consideram todos os cursistas em atenção prioritária no recorte filtrado atual
-                e incluem resumo por turma.
+            <p class="table-note">
+                <strong>Não apto:</strong> não alcança mais os 7 períodos válidos exigidos.
+                <strong>Risco alto:</strong> precisa validar todos os períodos restantes.
             </p>
-            <p id="riskDisplayStatus" class="table-display-status" aria-live="polite"></p>
-            <p id="riskReportStatus" class="download-status" aria-live="polite"></p>
-            <div class="table-wrap priority-table-wrap">
-                <table class="data-table priority-table">
-                    <thead>
-                        <tr>
-                            <th>Nome <i class="fa-solid fa-sort"></i></th>
-                            <th>Turma <i class="fa-solid fa-sort"></i></th>
-                            <th>Município <i class="fa-solid fa-sort"></i></th>
-                            <th>Educador(a) <i class="fa-solid fa-sort"></i></th>
-                            <th>Válidos <i class="fa-solid fa-sort-up"></i></th>
-                            <th>Faltas <i class="fa-solid fa-sort"></i></th>
-                            <th>Observação <i class="fa-solid fa-sort"></i></th>
-                        </tr>
-                    </thead>
-                    <tbody id="riskList">
-                        <tr>
-                            <td colspan="7">A lista será preenchida quando os dados forem processados.</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="table-meta">
+                <p id="riskDisplayStatus" aria-live="polite"></p>
+                <button type="button" id="riskSortReset" class="sort-reset" hidden>Voltar à prioridade</button>
             </div>
+            <p id="riskReportStatus" class="report-status" role="status"></p>
+            <table class="data-table risk-table" aria-labelledby="riskTitle">
+                <thead id="riskHead">
+                    <tr>
+                        <th scope="col"><button type="button" data-sort-key="nome">Nome<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col"><button type="button" data-sort-key="turma">Turma<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col"><button type="button" data-sort-key="municipio">Município<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col"><button type="button" data-sort-key="educador">Educador(a)<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col" class="cell-number"><button type="button" data-sort-key="periodosValidos">Válidos<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col" class="cell-number"><button type="button" data-sort-key="faltas">Faltas<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col"><button type="button" data-sort-key="risco">Situação<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                    </tr>
+                </thead>
+                <tbody id="riskList">
+                    <tr>
+                        <td colspan="7">A lista será preenchida quando os dados forem processados.</td>
+                    </tr>
+                </tbody>
+            </table>
         </section>
 
         <section class="panel table-panel" aria-labelledby="tableTitle">
             <div class="section-heading">
-                <div>
-                    <p class="eyebrow">Base analítica</p>
-                    <h2 id="tableTitle">Participantes e presenças</h2>
-                </div>
-                <div class="table-actions" aria-label="Controles da base analítica">
-                    <label for="filterBusca" class="table-search-field">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                        <input id="filterBusca" type="search" placeholder="Buscar por nome, CPF, turma, município ou educador">
+                <h2 id="tableTitle">Participantes e presenças</h2>
+                <div class="table-controls">
+                    <label for="filterBusca" class="table-search">
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        <input id="filterBusca" type="search" placeholder="Nome, CPF, turma…" aria-label="Buscar por nome, CPF, turma, município ou educador(a)">
                     </label>
-                    <label class="page-size-control" for="tablePageSize">
+                    <div class="mobile-sort">
+                        <label class="table-select" for="tableSort">
+                            Ordenar por
+                            <select id="tableSort" autocomplete="off">
+                                <option value="" selected>Prioridade</option>
+                                <option value="nome">Nome</option>
+                                <option value="turma">Turma</option>
+                                <option value="municipio">Município</option>
+                                <option value="educador">Educador(a)</option>
+                                <option value="presencas">Presenças</option>
+                                <option value="faltas">Faltas</option>
+                                <option value="dispensas">Dispensas</option>
+                                <option value="periodosValidos">Válidos</option>
+                                <option value="percentualFrequencia">Frequência</option>
+                                <option value="situacao">Situação</option>
+                            </select>
+                        </label>
+                        <button type="button" id="tableSortDirection" class="button" hidden>Crescente</button>
+                    </div>
+                    <label class="table-select" for="tablePageSize">
                         Exibir
                         <select id="tablePageSize">
                             <option value="10" selected>10</option>
@@ -256,79 +282,70 @@
                             <option value="all">Todos</option>
                         </select>
                     </label>
-                    <span class="badge">Tabela filtrável</span>
-                    <button type="button" id="downloadTablePdf" class="download-button download-button-red">
-                        <i class="fa-solid fa-file-pdf"></i>
-                        PDF
-                    </button>
-                    <button type="button" id="downloadTableCsv" class="download-button">
-                        <i class="fa-solid fa-file-csv"></i>
-                        CSV
-                    </button>
-                    <button type="button" id="downloadTableXlsx" class="download-button">
-                        <i class="fa-solid fa-file-excel"></i>
-                        XLSX
-                    </button>
+                    <div class="download-menu">
+                        <button type="button" id="downloadTableToggle" class="button" aria-expanded="false" aria-controls="downloadTableMenu">
+                            <i class="fa-solid fa-download" aria-hidden="true"></i>
+                            Baixar
+                        </button>
+                        <div id="downloadTableMenu" class="download-options" role="group" aria-label="Formato do arquivo" hidden>
+                            <button type="button" id="downloadTablePdf"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i>PDF</button>
+                            <button type="button" id="downloadTableCsv"><i class="fa-solid fa-file-csv" aria-hidden="true"></i>CSV</button>
+                            <button type="button" id="downloadTableXlsx"><i class="fa-solid fa-file-excel" aria-hidden="true"></i>XLSX</button>
+                            <p>Inclui todos os participantes filtrados. Com “Exibir: Todos”, inclui a base completa.</p>
+                        </div>
+                    </div>
                 </div>
             </div>
-            <p class="table-report-note">
-                Os downloads da base analítica consideram todos os participantes do recorte filtrado atual.
-            </p>
-            <p id="tableDisplayStatus" class="table-display-status" aria-live="polite"></p>
-            <p id="tableReportStatus" class="download-status" aria-live="polite"></p>
-            <div class="table-wrap participant-table-wrap">
-                <table class="data-table participant-table">
-                    <thead>
-                        <tr>
-                            <th>Nome <i class="fa-solid fa-sort"></i></th>
-                            <th>Turma <i class="fa-solid fa-sort"></i></th>
-                            <th>Município <i class="fa-solid fa-sort"></i></th>
-                            <th>Educador(a) <i class="fa-solid fa-sort"></i></th>
-                            <th>Presenças <i class="fa-solid fa-sort"></i></th>
-                            <th>Faltas <i class="fa-solid fa-sort"></i></th>
-                            <th>Dispensas <i class="fa-solid fa-sort"></i></th>
-                            <th>Válidos <i class="fa-solid fa-sort"></i></th>
-                            <th>% frequência <i class="fa-solid fa-sort"></i></th>
-                            <th>Situação <i class="fa-solid fa-sort"></i></th>
-                        </tr>
-                    </thead>
-                    <tbody id="studentTable">
-                        <tr>
-                            <td colspan="10">Os dados dos participantes serão exibidos aqui.</td>
-                        </tr>
-                    </tbody>
-                </table>
+            <div class="table-meta">
+                <p id="tableDisplayStatus" aria-live="polite"></p>
+                <button type="button" id="tableSortReset" class="sort-reset" hidden>Voltar à prioridade</button>
             </div>
+            <p id="tableReportStatus" class="report-status" role="status"></p>
+            <table class="data-table participant-table" aria-labelledby="tableTitle">
+                <thead id="tableHead">
+                    <tr>
+                        <th scope="col"><button type="button" data-sort-key="nome">Nome<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col"><button type="button" data-sort-key="turma">Turma<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col"><button type="button" data-sort-key="municipio">Município<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col"><button type="button" data-sort-key="educador">Educador(a)<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col" class="cell-number"><button type="button" data-sort-key="presencas">Presenças<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col" class="cell-number"><button type="button" data-sort-key="faltas">Faltas<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col" class="cell-number"><button type="button" data-sort-key="dispensas">Dispensas<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col" class="cell-number"><button type="button" data-sort-key="periodosValidos">Válidos<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col" class="cell-number"><button type="button" data-sort-key="percentualFrequencia">Frequência<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                        <th scope="col"><button type="button" data-sort-key="situacao">Situação<i class="fa-solid fa-sort" aria-hidden="true"></i></button></th>
+                    </tr>
+                </thead>
+                <tbody id="studentTable">
+                    <tr>
+                        <td colspan="10">Os dados dos participantes serão exibidos aqui.</td>
+                    </tr>
+                </tbody>
+            </table>
         </section>
 
         <section class="panel profile-panel" aria-labelledby="profileTitle">
             <div class="section-heading">
-                <div>
-                    <p class="eyebrow">Perfil agregado</p>
-                    <h2 id="profileTitle">Análise complementar dos cursistas</h2>
-                </div>
-                <span class="badge badge-privacy">
-                    <i class="fa-solid fa-shield-heart"></i>
-                    Privacidade aplicada
-                </span>
+                <h2 id="profileTitle">Análise complementar dos cursistas</h2>
             </div>
             <p class="profile-note">
-                A análise cruza a base principal de presença com a planilha complementar pública e exibe apenas
-                recortes agregados. Dados sensíveis e identificadores individuais não são exibidos.
+                A análise cruza a base principal de presença com a planilha complementar do projeto.
             </p>
             <div id="profileSummary" class="profile-summary">
                 <p class="empty-state">A análise de perfil será gerada após o carregamento dos dados.</p>
             </div>
-            <p id="profileStatus" class="download-status" aria-live="polite"></p>
+            <p id="profileStatus" class="profile-status" aria-live="polite"></p>
         </section>
     </main>
 
     <footer class="site-footer">
-        <p class="footer-brand">Projeto Nós na Rede</p>
-        <p>
-            Dashboard institucional para acompanhamento de presenças e certificação.
-            O critério presencial considera a frequência registrada nos encontros do projeto.
-        </p>
+        <div class="footer-inner">
+            <p class="footer-brand">Projeto Nós na Rede</p>
+            <p>
+                Dashboard institucional para acompanhamento de presenças e certificação.
+                O critério presencial considera a frequência registrada nos encontros do projeto.
+            </p>
+        </div>
     </footer>
 
     <script type="module" src="src/main.js"></script>

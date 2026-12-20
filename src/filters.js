@@ -12,6 +12,20 @@ const FILTER_IDS = {
   busca: 'filterBusca'
 };
 
+const FILTER_LABELS = {
+  turma: 'Turma',
+  municipio: 'Município',
+  educador: 'Educador(a)',
+  situacao: 'Situação',
+  genero: 'Identidade de gênero',
+  racaEtnia: 'Raça/etnia',
+  vinculoProfissional: 'Vínculo profissional',
+  statusInscricao: 'Status de inscrição',
+  busca: 'Busca'
+};
+
+const MORE_FILTER_KEYS = ['genero', 'racaEtnia', 'vinculoProfissional', 'statusInscricao'];
+
 function setSelectOptions(id, options, selectedValue) {
   const select = element(id);
   if (!select) return;
@@ -112,6 +126,114 @@ export function populateFilters(model, currentFilters = {}) {
 
   const busca = element(FILTER_IDS.busca);
   if (busca) busca.value = normalizedFilters.busca;
+
+  renderActiveFilters(readFilters());
+}
+
+export function getActiveFilters(filters = {}) {
+  return Object.entries(FILTER_LABELS)
+    .map(([key, label]) => ({ key, label, value: String(filters[key] ?? '').trim() }))
+    .filter(({ key, value }) => value && (key === 'busca' || value !== 'Todos'));
+}
+
+export function activeFiltersHtml(activeFilters) {
+  return activeFilters.map(({ key, label, value }) => {
+    const text = escapeHtml(`${label}: ${value}`);
+    return `<li><button type="button" class="filter-tag" data-filter-key="${key}" title="${text}" aria-label="Remover filtro ${text}">`
+      + `<span class="filter-tag-text">${text}</span><span aria-hidden="true">&times;</span></button></li>`;
+  }).join('');
+}
+
+function withCount(text, count) {
+  return count ? `${text} (${count})` : text;
+}
+
+let lastTagsHtml = null;
+
+export function renderActiveFilters(filters = {}) {
+  const list = element('activeFilters');
+  if (!list) return;
+
+  const active = getActiveFilters(filters);
+  const html = activeFiltersHtml(active);
+  // Sem mudança, não recria os botões: a recarga de 60 s não pode tirar o foco deles.
+  if (html !== lastTagsHtml) {
+    list.innerHTML = html;
+    lastTagsHtml = html;
+  }
+  list.hidden = !active.length;
+
+  const resetButton = element('resetFilters');
+  if (resetButton) resetButton.hidden = !active.length;
+
+  const toggleLabel = element('toggleFiltersLabel');
+  if (toggleLabel) toggleLabel.textContent = withCount('Filtros', active.length);
+
+  const moreLabel = element('toggleMoreFiltersLabel');
+  if (moreLabel) {
+    const moreCount = active.filter(({ key }) => MORE_FILTER_KEYS.includes(key)).length;
+    moreLabel.textContent = withCount('Mais filtros', moreCount);
+  }
+}
+
+function clearFilter(key) {
+  const input = element(FILTER_IDS[key]);
+  if (input) input.value = key === 'busca' ? '' : 'Todos';
+}
+
+// No celular o primeiro controle visível é o botão "Filtros"; no desktop, o select de turma.
+function focusFirstFilterControl() {
+  const toggle = element('toggleFilters');
+  const target = toggle?.offsetParent ? toggle : element(FILTER_IDS.turma);
+  target?.focus?.({ preventScroll: true });
+}
+
+function bindActiveFilters(callback) {
+  const list = element('activeFilters');
+  list?.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-filter-key]');
+    if (!button) return;
+
+    const index = [...list.querySelectorAll('[data-filter-key]')].indexOf(button);
+    clearFilter(button.dataset.filterKey);
+    callback();
+
+    const remaining = [...list.querySelectorAll('[data-filter-key]')];
+    const next = remaining[index] ?? remaining.at(-1);
+    if (next) next.focus({ preventScroll: true });
+    else focusFirstFilterControl();
+  });
+}
+
+function bindFilterPanels() {
+  const toggle = element('toggleFilters');
+  const panel = element('filtersPanel');
+  if (toggle && panel) {
+    toggle.addEventListener('click', () => {
+      const isOpen = panel.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(isOpen));
+    });
+  }
+
+  const moreToggle = element('toggleMoreFilters');
+  const morePanel = element('moreFilters');
+  if (moreToggle && morePanel) {
+    moreToggle.addEventListener('click', () => {
+      morePanel.hidden = !morePanel.hidden;
+      moreToggle.setAttribute('aria-expanded', String(!morePanel.hidden));
+    });
+  }
+}
+
+// Publica a altura da barra fixa para quem precisa parar logo abaixo dela (cabeçalho da tabela).
+function trackStickyOffset() {
+  if (typeof ResizeObserver === 'undefined') return;
+  const bar = document.querySelector?.('.filters-card');
+  if (!bar) return;
+
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--sticky-offset', `${bar.offsetHeight}px`);
+  }).observe(bar);
 }
 
 export function renderLoadState({ status, message, updatedAt } = {}) {
@@ -154,12 +276,14 @@ export function bindFilterEvents(callback) {
   const resetButton = element('resetFilters');
   if (resetButton) {
     resetButton.addEventListener('click', () => {
-      for (const [key, id] of Object.entries(FILTER_IDS)) {
-        const input = element(id);
-        if (!input) continue;
-        input.value = key === 'busca' ? '' : 'Todos';
-      }
+      Object.keys(FILTER_IDS).forEach(clearFilter);
       callback();
+      // O botão some quando não há filtro ativo; o foco precisa de outro destino.
+      if (resetButton.hidden) focusFirstFilterControl();
     });
   }
+
+  bindActiveFilters(callback);
+  bindFilterPanels();
+  trackStickyOffset();
 }

@@ -1,122 +1,141 @@
+import { MIN_VALID_PERIODS } from './config.js';
 import { element, escapeHtml, formatNumber, formatPercent } from './dom.js';
+
+function plural(value, singular, pluralForm) {
+  return Number(value) === 1 ? singular : pluralForm;
+}
+
+function count(value, singular, pluralForm) {
+  return `${formatNumber(value)} ${plural(value, singular, pluralForm)}`;
+}
+
+function figureList(className, figures) {
+  return `
+    <dl class="${className}">
+      ${figures.map(([label, value, helper]) => `
+        <div>
+          <dt>${escapeHtml(label)}</dt>
+          <dd>${escapeHtml(value)}${helper ? ` <small>${escapeHtml(helper)}</small>` : ''}</dd>
+        </div>
+      `).join('')}
+    </dl>
+  `;
+}
 
 export function renderKpis(summary = {}) {
   const target = element('kpiGrid');
   if (!target) return;
 
-  const sections = [
+  const total = summary.totalCursistas ?? 0;
+  const semMargem = summary.naoPodemMaisFaltar ?? 0;
+  const situations = [
     {
-      title: '',
-      icon: '',
-      cards: [
-        ['Total de Cursistas', summary.totalCursistas, 'Participantes no recorte', 'fa-user-graduate', 'pink'],
-        ['Total de Presenças', summary.presencas, '', 'fa-user-check', 'cyan'],
-        ['Total de Faltas', summary.faltas, '', 'fa-user-xmark', 'red'],
-        ['Taxa de frequência', formatPercent(summary.percentualGeralFrequencia), '', 'fa-percent', 'yellow']
-      ]
+      tone: 'ok',
+      label: `Já atingiram ${MIN_VALID_PERIODS} períodos`,
+      value: summary.aptos,
+      percent: summary.percentualAptos,
+      helper: 'Frequência mínima garantida',
+      extra: ['Até 3 faltas', summary.aptosCertificacao]
     },
     {
-      title: 'Situação para certificação',
-      icon: 'fa-certificate',
-      cards: [
-        ['Aptos a certificar', summary.aptosCertificacao ?? summary.aptos, '0 a 3 faltas contabilizadas', 'fa-circle-check', 'green', 'success'],
-        ['Não podem mais faltar', summary.naoPodemMaisFaltar ?? 0, 'Críticos: 2 ou 3 faltas contabilizadas', 'fa-triangle-exclamation', 'yellow', 'warning'],
-        ['Sem possibilidade', summary.naoAptos, 'Já perderam o direito ao certificado', 'fa-ban', 'red', 'danger']
-      ]
+      tone: 'attention',
+      label: 'Em acompanhamento',
+      value: summary.acompanhamento,
+      percent: summary.percentualAcompanhamento,
+      helper: semMargem
+        ? `Em risco: ${formatNumber(semMargem)} ${plural(semMargem, 'não pode', 'não podem')} mais faltar`
+        : `Em risco: ainda sem os ${MIN_VALID_PERIODS} períodos`
     },
     {
-      title: 'Cobertura e status',
-      icon: 'fa-chart-pie',
-      cards: [
-        ['Municípios', summary.totalMunicipios, 'Abrangência territorial', 'fa-map-location-dot', 'blue'],
-        ['Turmas', summary.totalTurmas, 'Turmas ativas no recorte', 'fa-layer-group', 'cyan'],
-        ['Educadores(as)', summary.totalEducadores, 'Educadores no recorte', 'fa-person-chalkboard', 'green'],
-        ['Desistentes', summary.desistentes ?? 0, `${formatPercent(summary.percentualDesistentes ?? 0)} do total`, 'fa-user-slash', 'muted']
-      ]
+      tone: 'lost',
+      label: 'Não aptos',
+      value: summary.naoAptos,
+      percent: summary.percentualNaoAptos,
+      helper: `Não alcançam mais ${MIN_VALID_PERIODS} períodos`
     }
   ];
 
-  target.innerHTML = sections.map((section) => `
-    ${section.title ? `<h2 class="kpi-section-title"><i class="fa-solid ${escapeHtml(section.icon)}"></i>${escapeHtml(section.title)}</h2>` : ''}
-    <div class="kpi-section">
-      ${section.cards.map(([label, value, helper, icon, color, tone]) => `
-        <article class="kpi-card ${tone ? `kpi-card-${escapeHtml(tone)}` : ''}">
-          <div>
-            <strong>${typeof value === 'number' ? formatNumber(value) : escapeHtml(value)}</strong>
-            <p>${escapeHtml(label)}</p>
-            ${helper ? `<small>${escapeHtml(helper)}</small>` : ''}
-          </div>
-          <span class="kpi-icon ${escapeHtml(color)}"><i class="fa-solid ${escapeHtml(icon)}"></i></span>
+  target.innerHTML = `
+    <h2 class="kpi-title">Situação para certificação</h2>
+    <div class="certification">
+      ${situations.map(({ tone, label, value, percent, helper, extra }) => `
+        <article class="certification-card is-${tone}">
+          <h3>${escapeHtml(label)}</h3>
+          <p class="certification-value">
+            <strong>${formatNumber(value)}</strong>
+            <span>de ${formatNumber(total)} (${formatPercent(percent ?? 0)})</span>
+          </p>
+          <p class="certification-helper">${escapeHtml(helper)}</p>
+          ${extra && extra[1] !== undefined ? `
+            <p class="certification-extra">${escapeHtml(extra[0])}: <strong>${formatNumber(extra[1])}</strong></p>
+          ` : ''}
         </article>
       `).join('')}
     </div>
-  `).join('');
+    ${figureList('figure-strip', [
+    ['Total de cursistas', formatNumber(total)],
+    ['Taxa de frequência', formatPercent(summary.percentualGeralFrequencia ?? 0)],
+    ['Presenças', formatNumber(summary.presencas)],
+    ['Faltas', formatNumber(summary.faltas)],
+    ['Municípios', formatNumber(summary.totalMunicipios)],
+    ['Turmas', formatNumber(summary.totalTurmas)],
+    ['Educadores(as)', formatNumber(summary.totalEducadores)],
+    ['Desistentes', formatNumber(summary.desistentes), `(${formatPercent(summary.percentualDesistentes ?? 0)})`]
+  ])}
+  `;
+}
+
+function joinClauses(clauses) {
+  if (clauses.length < 2) return clauses.join('');
+  return `${clauses.slice(0, -1).join(', ')} e ${clauses.at(-1)}`;
 }
 
 export function renderReportSummary(summary = {}) {
   const target = element('reportSummary');
   if (!target) return;
 
-  const total = formatNumber(summary.totalCursistas);
-  const turmas = formatNumber(summary.totalTurmas);
-  const educadores = formatNumber(summary.totalEducadores);
-  const frequencia = formatPercent(summary.percentualGeralFrequencia);
-  const aptos = formatNumber(summary.aptos);
-  const acompanhamento = formatNumber(summary.acompanhamento);
-  const naoAptos = formatNumber(summary.naoAptos);
-  const percentualAptos = formatPercent(summary.percentualAptos);
-  const percentualNaoAptos = formatPercent(summary.percentualNaoAptos);
+  const total = summary.totalCursistas ?? 0;
+  if (!total) {
+    target.innerHTML = '<p>Nenhum cursista corresponde aos filtros aplicados.</p>';
+    return;
+  }
+
+  const clauses = [
+    [summary.aptos, `já atingiu os ${MIN_VALID_PERIODS} períodos exigidos`, `já atingiram os ${MIN_VALID_PERIODS} períodos exigidos`],
+    [summary.acompanhamento, 'está em acompanhamento', 'estão em acompanhamento'],
+    [summary.naoAptos, 'não está apto', 'não estão aptos']
+  ]
+    .filter(([value]) => value > 0)
+    .map(([value, singular, pluralForm]) => count(value, singular, pluralForm));
 
   target.innerHTML = `
-    <article class="report-card">
-      <span class="report-label">Recorte atual</span>
-      <strong>${total} cursistas</strong>
-      <p>${turmas} turmas acompanhadas por ${educadores} educador(es).</p>
-    </article>
-    <article class="report-card">
-      <span class="report-label">Frequência geral</span>
-      <strong>${frequencia}</strong>
-      <p>Percentual calculado sobre os 10 períodos presenciais previstos por cursista.</p>
-    </article>
-    <article class="report-card">
-      <span class="report-label">Certificação presencial</span>
-      <strong>${aptos} aptos</strong>
-      <p>${acompanhamento} em acompanhamento e ${naoAptos} não aptos (${percentualAptos} aptos; ${percentualNaoAptos} não aptos).</p>
-    </article>
+    <p>O recorte reúne <strong>${count(total, 'cursista', 'cursistas')}</strong> em
+    ${count(summary.totalTurmas, 'turma', 'turmas')}, com ${count(summary.totalEducadores, 'educador(a)', 'educadores(as)')}
+    e <strong>${formatPercent(summary.percentualGeralFrequencia ?? 0)}</strong> de frequência${clauses.length ? `: ${joinClauses(clauses)}` : ''}.</p>
   `;
 }
 
-export function renderProfileAnalytics(profileAnalytics = {}, loadIssue = '') {
+export function renderProfileAnalytics(profileAnalytics, loadIssue = '') {
   const summaryTarget = element('profileSummary');
   const statusTarget = element('profileStatus');
   if (!summaryTarget) return;
 
-  const coverage = profileAnalytics.coverage ?? {};
-  const unavailable = loadIssue || profileAnalytics.available === false;
+  const analytics = profileAnalytics ?? {};
+  const coverage = analytics.coverage ?? {};
+  const unavailable = loadIssue || analytics.available === false;
 
   if (statusTarget) {
     statusTarget.textContent = unavailable
       ? (loadIssue || 'Dados complementares indisponíveis no momento. A análise principal permanece ativa.')
-      : `Proteção aplicada: grupos com menos de ${formatNumber(profileAnalytics.minGroupSize ?? 5)} cursistas foram agrupados.`;
+      : `Proteção aplicada: grupos com menos de ${formatNumber(analytics.minGroupSize ?? 5)} cursistas foram agrupados.`;
     statusTarget.classList.remove('is-error');
     if (unavailable) statusTarget.classList.add('is-error');
   }
 
-  const cards = [
-    ['Perfis vinculados', coverage.matched ?? 0, `${formatPercent(coverage.percentMatched ?? 0)} da base de presenças`, 'fa-id-card-clip', 'cyan'],
-    ['Sem perfil vinculado', coverage.unmatchedAttendance ?? 0, 'Na base de presenças', 'fa-link-slash', 'yellow'],
-    ['Registros complementares', coverage.totalProfiles ?? 0, `${formatNumber(coverage.profileOnly ?? 0)} sem vínculo no recorte`, 'fa-table-list', 'blue'],
-    ['Grupos protegidos', profileAnalytics.smallGroupsCollapsed ?? 0, 'Agrupados por privacidade', 'fa-shield-heart', 'pink']
-  ];
-
-  summaryTarget.innerHTML = cards.map(([label, value, helper, icon, color]) => `
-    <article class="profile-card">
-      <span class="profile-icon ${escapeHtml(color)}"><i class="fa-solid ${escapeHtml(icon)}"></i></span>
-      <div>
-        <strong>${formatNumber(value)}</strong>
-        <p>${escapeHtml(label)}</p>
-        <small>${escapeHtml(helper)}</small>
-      </div>
-    </article>
-  `).join('');
+  summaryTarget.innerHTML = figureList('profile-figures', [
+    ['Perfis vinculados', formatNumber(coverage.matched), `${formatPercent(coverage.percentMatched ?? 0)} da base de presenças`],
+    ['Sem perfil vinculado', formatNumber(coverage.unmatchedAttendance), 'na base de presenças'],
+    ['Registros complementares', formatNumber(coverage.totalProfiles), `${formatNumber(coverage.profileOnly)} sem vínculo no recorte`],
+    ['Grupos protegidos', formatNumber(analytics.smallGroupsCollapsed), 'agrupados por privacidade']
+  ]);
 }

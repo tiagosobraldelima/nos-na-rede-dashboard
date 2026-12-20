@@ -271,7 +271,7 @@ test('render helpers escape text and render empty states', () => {
     percentualAcompanhamento: 0,
     percentualNaoAptos: 0
   });
-  assert.match(document.getElementById('kpiGrid').innerHTML, /Cursistas/);
+  assert.match(document.getElementById('kpiGrid').innerHTML, /Total de cursistas/);
   assert.match(document.getElementById('kpiGrid').innerHTML, /80%/);
 
   renderRiskList([]);
@@ -384,8 +384,9 @@ test('renderReportSummary explains the current filtered cut', () => {
   assert.match(html, /10 cursistas/);
   assert.match(html, /2 turmas/);
   assert.match(html, /70%/);
-  assert.match(html, /3 aptos/);
-  assert.match(html, /2 não aptos/);
+  assert.match(html, /3 já atingiram/);
+  assert.match(html, /5 estão em acompanhamento/);
+  assert.match(html, /2 não estão aptos/);
 });
 
 test('renderProfileAnalytics renders compact aggregate cards without a table', () => {
